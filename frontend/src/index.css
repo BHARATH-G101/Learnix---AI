@@ -24,7 +24,7 @@
            placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20
            dark:border-white/10 dark:bg-white/[.07] dark:text-navy-50 dark:placeholder:text-navy-400; }
   .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-navy-400; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition active:scale-[.97]
+  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition active:scale-[.97]
          disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30; }
   .btn-primary { @apply btn bg-brand-gradient text-ink shadow-glow hover:brightness-105; }
   .btn-secondary { @apply btn border border-white/80 bg-white/70 text-slate-700 shadow-soft hover:bg-white

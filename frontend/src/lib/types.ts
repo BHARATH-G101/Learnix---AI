@@ -9,6 +9,7 @@ export interface User {
   created_at: string;
   last_login: string | null;
   google_linked?: boolean;
+  approval_pending?: boolean;
 }
 
 export interface Doc {
@@ -93,7 +94,7 @@ export interface Health {
   version: string;
   database: { ok: boolean; dialect: string; vector_search: string };
   embeddings: { name: string; dimension: number; semantic: boolean; fallback_reason: string | null };
-  llm: { configured: string; active: string; model: string; anthropic_key_configured: boolean; generative: boolean };
+  llm: { configured: string; active: string; model: string; anthropic_key_configured: boolean; groq_key_configured?: boolean; generative: boolean };
   ner_engine: string;
   google_signin?: boolean;
   queue: { processing: number };

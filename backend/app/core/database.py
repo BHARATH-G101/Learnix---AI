@@ -113,9 +113,28 @@ def _add_missing_columns() -> None:
     with engine.begin() as conn:
         if "google_sub" not in cols:
             conn.execute(text("ALTER TABLE users ADD COLUMN google_sub VARCHAR(64)"))
+        if "approval_pending" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN approval_pending BOOLEAN NOT NULL DEFAULT false"))
         if "sessions_valid_after" not in cols:
             conn.execute(text("ALTER TABLE users ADD COLUMN sessions_valid_after TIMESTAMP"))
         conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_google_sub ON users (google_sub)"))
+    _make_paths_portable()
+
+
+def _make_paths_portable() -> None:
+    """Rewrite full file paths saved by older versions (or on another computer) as DATA_DIR-relative ones."""
+    from app.core.paths import portable
+
+    with engine.begin() as conn:
+        for table, col in (("documents", "stored_path"), ("datasets", "stored_path"), ("ml_models", "artifact_path")):
+            try:
+                rows = conn.execute(text(f"SELECT id, {col} FROM {table} WHERE {col} IS NOT NULL")).all()
+            except Exception:
+                continue
+            for rid, value in rows:
+                new = portable(value)
+                if new != value:
+                    conn.execute(text(f"UPDATE {table} SET {col} = :v WHERE id = :i"), {"v": new, "i": rid})
 
 
 def check_db() -> bool:

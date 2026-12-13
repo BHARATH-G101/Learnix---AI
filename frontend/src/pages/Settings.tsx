@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Download, KeyRound, Monitor, Moon, RefreshCw, ScrollText, Server, Settings as SettingsIcon, Shield, Sun, Trash2, User as UserIcon, Users } from "lucide-react";
+import { Check, Clock, Download, KeyRound, Monitor, Moon, RefreshCw, ScrollText, Server, Settings as SettingsIcon, Shield, Sun, Trash2, User as UserIcon, UserPlus, Users, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { HealthPanel } from "../components/ActivityItem";
 import { Badge, Button, Card, ErrorBox, Field, Modal, PageHeader, PasswordInput, Spinner, Tabs } from "../components/ui";
@@ -119,6 +119,7 @@ function SystemTab() {
             <div className="space-y-3 text-sm">
               <Row k="LLM provider setting" v={h.llm.configured} />
               <Row k="Active answer engine" v={h.llm.generative ? `${h.llm.active} (${h.llm.model})` : "Built-in extractive QA"} />
+              <Row k="Groq API key" v={h.llm.groq_key_configured ? "configured on server" : "not set"} />
               <Row k="Anthropic API key" v={h.llm.anthropic_key_configured ? "configured on server" : "not set"} />
               <Row k="Embedding model" v={`${h.embeddings.name} · ${h.embeddings.dimension} dims`} />
               <Row k="Google sign-in" v={h.google_signin ? "on (GOOGLE_CLIENT_ID set)" : "off - set GOOGLE_CLIENT_ID to enable"} />
@@ -126,7 +127,7 @@ function SystemTab() {
             </div>
           )}
           <p className="muted mt-4 text-xs">
-            Set <code>LLM_PROVIDER</code>, <code>ANTHROPIC_API_KEY</code>, <code>GOOGLE_CLIENT_ID</code>, <code>OLLAMA_BASE_URL</code> / <code>OLLAMA_MODEL</code> and <code>EMBEDDING_BACKEND</code> in the server's <code>.env</code> file, then restart the API. See README for details.
+            Set <code>LLM_PROVIDER</code>, <code>GROQ_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>GOOGLE_CLIENT_ID</code>, <code>OLLAMA_BASE_URL</code> / <code>OLLAMA_MODEL</code> and <code>EMBEDDING_BACKEND</code> in the server's <code>.env</code> file, then restart the API. See README for details.
           </p>
         </Card>
         {can("admin") && (
@@ -202,44 +203,126 @@ function UsersTab() {
       void users.reload(true);
     } catch (err) { toast.error("Could not update sign-in details", errMsg(err)); } finally { setSaving(false); }
   };
-  return (
-    <Card icon={Users} title="Users & roles" subtitle="Admin: full access · Analyst: add knowledge, train models · Viewer: read, chat and predict. At least one active admin is always kept.">
-      {users.error && <ErrorBox message={users.error} />}
-      {!users.data ? <Spinner /> : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px]">
-            <thead><tr className="border-b border-slate-200 dark:border-white/5">{["User", "Role", "Status", "Last login", "Joined", ""].map((h, i) => <th key={i} className="table-head">{h}</th>)}</tr></thead>
-            <tbody>
-              {users.data.map((u) => (
-                <tr key={u.id} className="border-b border-slate-100 last:border-0 dark:border-white/[.03]">
-                  <td className="table-cell"><p className="font-semibold">{u.full_name}{u.id === me?.id && <span className="muted text-xs"> (you)</span>}</p><p className="muted flex items-center gap-1.5 text-xs">{u.email}{u.google_linked && <Badge tone="blue">Google</Badge>}</p></td>
-                  <td className="table-cell">
-                    <Select className="input !w-auto !py-1 text-xs" value={u.role} aria-label={`Role for ${u.email}`} onChange={(e) => void update(u, { role: e.target.value as Role })}>
-                      <option value="admin">admin</option><option value="analyst">analyst</option><option value="viewer">viewer</option>
-                    </Select>
-                  </td>
-                  <td className="table-cell">
-                    <button onClick={() => void update(u, { is_active: !u.is_active })} title={u.is_active ? "Click to disable" : "Click to enable"}>
-                      <Badge tone={u.is_active ? "green" : "red"}>{u.is_active ? "active" : "disabled"}</Badge>
-                    </button>
-                  </td>
-                  <td className="table-cell muted text-xs">{u.last_login ? timeAgo(u.last_login) : "never"}</td>
-                  <td className="table-cell muted text-xs">{formatDate(u.created_at)}</td>
-                  <td className="table-cell">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <Button variant="secondary" className="!px-3.5 !py-1.5 text-xs" icon={KeyRound} onClick={() => openEdit(u)}>Email & password</Button>
-                      {u.id !== me?.id && (
-                        <button className="grid h-8 w-8 place-items-center rounded-full text-rose-500 transition hover:bg-rose-500/10" onClick={() => void remove(u)}
-                                aria-label={`Delete account ${u.email}`} title="Delete account"><Trash2 className="h-4 w-4" /></button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+  // ---- Sign-up mode, approvals and admin-created accounts
+  const settings = useAsync(() => api.get<{ registration_mode: SignupMode }>("/admin/settings"), []);
+  const setSignup = async (mode: SignupMode) => {
+    try { await api.put("/admin/settings", { registration_mode: mode }); toast.success("Sign-up setting saved", SIGNUP_HELP[mode]); void settings.reload(true); }
+    catch (e) { toast.error("Could not save setting", errMsg(e)); }
+  };
+  const approve = async (u: User) => {
+    try { await api.patch(`/users/${u.id}`, { is_active: true }); toast.success("Account approved", `${u.full_name} can sign in now.`); void users.reload(true); }
+    catch (e) { toast.error("Could not approve", errMsg(e)); }
+  };
+  const reject = async (u: User) => {
+    if (!confirm(`Reject and delete the sign-up from ${u.email}?`)) return;
+    try { await api.del(`/users/${u.id}`); toast.success("Sign-up rejected", u.email); void users.reload(true); }
+    catch (e) { toast.error("Could not reject", errMsg(e)); }
+  };
+  const [adding, setAdding] = useState(false);
+  const [newUser, setNewUser] = useState({ full_name: "", email: "", password: "", role: "analyst" as Role });
+  const addUser = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await api.post("/users", { ...newUser, email: newUser.email.trim() });
+      toast.success("Account created", `${newUser.email} can sign in with the password you set.`);
+      setAdding(false); setNewUser({ full_name: "", email: "", password: "", role: "analyst" });
+      void users.reload(true);
+    } catch (err) { toast.error("Could not create account", errMsg(err)); } finally { setSaving(false); }
+  };
+
+  const pending = (users.data ?? []).filter((u) => u.approval_pending);
+  const roleSelect = (u: User) => (
+    <Select className="input !w-auto !py-1 text-xs" value={u.role} aria-label={`Role for ${u.email}`} onChange={(e) => void update(u, { role: e.target.value as Role })}>
+      <option value="admin">admin</option><option value="analyst">analyst</option><option value="viewer">viewer</option>
+    </Select>
+  );
+  const status = (u: User) => u.approval_pending ? <Badge tone="amber">awaiting approval</Badge> : (
+    <button onClick={() => void update(u, { is_active: !u.is_active })} title={u.is_active ? "Click to disable" : "Click to enable"}>
+      <Badge tone={u.is_active ? "green" : "red"}>{u.is_active ? "active" : "disabled"}</Badge>
+    </button>
+  );
+  const actions = (u: User) => u.approval_pending ? (
+    <div className="flex items-center justify-end gap-1.5">
+      <Button className="!px-3.5 !py-1.5 text-xs" icon={Check} onClick={() => void approve(u)}>Approve</Button>
+      <Button variant="danger" className="!px-3.5 !py-1.5 text-xs" icon={X} onClick={() => void reject(u)}>Reject</Button>
+    </div>
+  ) : (
+    <div className="flex items-center justify-end gap-1.5">
+      <Button variant="secondary" className="!px-3.5 !py-1.5 text-xs" icon={KeyRound} onClick={() => openEdit(u)}>Email & password</Button>
+      {u.id !== me?.id && (
+        <button className="grid h-8 w-8 place-items-center rounded-full text-rose-500 transition hover:bg-rose-500/10" onClick={() => void remove(u)}
+                aria-label={`Delete account ${u.email}`} title="Delete account"><Trash2 className="h-4 w-4" /></button>
       )}
+    </div>
+  );
+  const who = (u: User) => (
+    <>
+      <p className="font-semibold">{u.full_name}{u.id === me?.id && <span className="muted text-xs font-normal"> (you)</span>}</p>
+      <p className="muted flex flex-wrap items-center gap-1.5 break-all text-xs">{u.email}{u.google_linked && <Badge tone="blue">Google</Badge>}</p>
+    </>
+  );
+
+  return (
+    <div className="space-y-6">
+      <Card icon={UserPlus} title="Who can sign up" subtitle={settings.data ? SIGNUP_HELP[settings.data.registration_mode] : "Loading..."}
+            action={<Button className="!px-3.5 !py-2 text-xs" icon={UserPlus} onClick={() => setAdding(true)}>Add user</Button>}>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {(["open", "approval", "closed"] as const).map((m) => (
+            <button key={m} onClick={() => void setSignup(m)} aria-pressed={settings.data?.registration_mode === m}
+                    className={clsx("rounded-2xl border p-3 text-left transition",
+                      settings.data?.registration_mode === m ? "border-brand-500 bg-white/80 ring-4 ring-brand-500/15 dark:bg-white/[.08]" : "border-white/80 bg-white/40 hover:bg-white/70 dark:border-white/10 dark:bg-white/[.03] dark:hover:bg-white/[.07]")}>
+              <p className="text-sm font-semibold">{SIGNUP_LABEL[m]}</p>
+              <p className="muted mt-0.5 text-xs">{SIGNUP_SHORT[m]}</p>
+            </button>
+          ))}
+        </div>
+        {pending.length > 0 && (
+          <p className="mt-4 flex items-center gap-2 rounded-2xl bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-700 dark:text-amber-300">
+            <Clock className="h-4 w-4" /> {pending.length} sign-up{pending.length > 1 ? "s" : ""} waiting for your approval below.
+          </p>
+        )}
+      </Card>
+
+      <Card icon={Users} title="Users & roles" subtitle="Admin: full access · Analyst: add knowledge, train models · Viewer: read, chat and predict. At least one active admin is always kept.">
+        {users.error && <ErrorBox message={users.error} />}
+        {!users.data ? <Spinner /> : (
+          <>
+            {/* Phones: one card per user */}
+            <div className="space-y-3 md:hidden">
+              {[...pending, ...users.data.filter((u) => !u.approval_pending)].map((u) => (
+                <div key={u.id} className="rounded-2xl border border-white/80 bg-white/50 p-3.5 dark:border-white/10 dark:bg-white/[.04]">
+                  <div className="flex items-start justify-between gap-3"><div className="min-w-0">{who(u)}</div>{status(u)}</div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    {u.approval_pending ? <span className="muted text-xs">Signed up {timeAgo(u.created_at)}</span> : roleSelect(u)}
+                    {actions(u)}
+                  </div>
+                  {!u.approval_pending && <p className="muted mt-2 text-[11px]">Last login {u.last_login ? timeAgo(u.last_login) : "never"} · joined {formatDate(u.created_at)}</p>}
+                </div>
+              ))}
+            </div>
+            {/* Tablets and desktops: table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full">
+                <thead><tr className="border-b border-slate-200 dark:border-white/5">{["User", "Role", "Status", "Last login", "Joined", ""].map((h, i) => <th key={i} className="table-head">{h}</th>)}</tr></thead>
+                <tbody>
+                  {[...pending, ...users.data.filter((u) => !u.approval_pending)].map((u) => (
+                    <tr key={u.id} className={clsx("border-b border-slate-100 last:border-0 dark:border-white/[.03]", u.approval_pending && "bg-amber-500/5")}>
+                      <td className="table-cell">{who(u)}</td>
+                      <td className="table-cell">{u.approval_pending ? <span className="muted text-xs">{u.role}</span> : roleSelect(u)}</td>
+                      <td className="table-cell">{status(u)}</td>
+                      <td className="table-cell muted text-xs">{u.last_login ? timeAgo(u.last_login) : "never"}</td>
+                      <td className="table-cell muted text-xs">{formatDate(u.created_at)}</td>
+                      <td className="table-cell">{actions(u)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </Card>
+
       <Modal open={!!editing} onClose={() => setEditing(null)} title={editing ? `Sign-in details: ${editing.full_name}` : ""}>
         {editing && (
           <form onSubmit={saveCredentials} className="space-y-4">
@@ -257,9 +340,43 @@ function UsersTab() {
           </form>
         )}
       </Modal>
-    </Card>
+
+      <Modal open={adding} onClose={() => setAdding(false)} title="Add user">
+        <form onSubmit={addUser} className="space-y-4">
+          <p className="muted text-sm">Create an account directly. Works whatever the sign-up setting is; share the password with the person so they can sign in.</p>
+          <Field label="Full name"><input className="input" value={newUser.full_name} minLength={2} maxLength={120} required onChange={(e) => setNewUser({ ...newUser, full_name: e.target.value })} /></Field>
+          <Field label="Email"><input type="email" className="input" autoComplete="off" value={newUser.email} required onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} /></Field>
+          <Field label="Password" hint="8+ characters with a letter and a number.">
+            <PasswordInput autoComplete="new-password" minLength={8} value={newUser.password} required onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} /></Field>
+          <Field label="Role">
+            <Select value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value as Role })} aria-label="Role">
+              <option value="viewer">Viewer - read, chat and predict</option>
+              <option value="analyst">Analyst - also add knowledge and train models</option>
+              <option value="admin">Admin - full access</option>
+            </Select>
+          </Field>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button type="button" variant="ghost" onClick={() => setAdding(false)}>Cancel</Button>
+            <Button type="submit" loading={saving} icon={UserPlus}>Create account</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
   );
 }
+
+type SignupMode = "open" | "approval" | "closed";
+const SIGNUP_LABEL: Record<SignupMode, string> = { open: "Open", approval: "Needs approval", closed: "Closed" };
+const SIGNUP_SHORT: Record<SignupMode, string> = {
+  open: "Anyone can create an account",
+  approval: "You approve each new sign-up",
+  closed: "Only admins add accounts",
+};
+const SIGNUP_HELP: Record<SignupMode, string> = {
+  open: "Anyone with the link can create an analyst account.",
+  approval: "New sign-ups (including Google) wait here until you approve them.",
+  closed: "Public sign-up is off. Use Add user to create accounts.",
+};
 
 interface AuditRow { id: number; user_email: string | null; action: string; resource: string | null; resource_id: number | null; ip: string | null; created_at: string }
 
@@ -273,7 +390,19 @@ function AuditTab() {
       {audit.error && <ErrorBox message={audit.error} />}
       {!audit.data ? <Spinner /> : (
         <>
-          <div className="overflow-x-auto">
+          <div className="space-y-2 md:hidden">
+            {audit.data.items.map((r) => (
+              <div key={r.id} className="rounded-2xl border border-white/80 bg-white/50 p-3.5 dark:border-white/10 dark:bg-white/[.04]">
+                <div className="flex items-center justify-between gap-2">
+                  <Badge tone={r.action.includes("fail") ? "red" : r.action.includes("delete") ? "amber" : "blue"}>{r.action}</Badge>
+                  <span className="muted text-[11px]">{formatDate(r.created_at, true)}</span>
+                </div>
+                <p className="mt-1.5 break-all text-xs">{r.user_email ?? "-"}{r.resource && <span className="muted"> · {r.resource}{r.resource_id ? ` #${r.resource_id}` : ""}</span>}</p>
+                {r.ip && <p className="muted text-[11px]">IP {r.ip}</p>}
+              </div>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[640px] text-sm">
               <thead><tr className="border-b border-slate-200 dark:border-white/5">{["When", "User", "Action", "Resource", "IP"].map((h) => <th key={h} className="table-head">{h}</th>)}</tr></thead>
               <tbody>

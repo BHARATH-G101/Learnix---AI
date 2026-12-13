@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     llm_provider: str = "auto"
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-opus-5-5"
+    # Groq (fast hosted open models, OpenAI-compatible API): https://console.groq.com/keys
+    groq_api_key: str | None = None
+    groq_model: str = "llama-3.3-70b-versatile"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.1"
     rag_top_k: int = 5

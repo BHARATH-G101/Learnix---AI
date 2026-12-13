@@ -1,11 +1,13 @@
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Bot, BrainCircuit, Lock, Mail, ShieldCheck, TrendingUp, User } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, BrainCircuit, Clock, Lock, Mail, ShieldCheck, TrendingUp, User } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { GoogleButton } from "../components/GoogleButton";
 import { Logo } from "../components/Logo";
 import { Button, Field, PasswordInput } from "../components/ui";
+import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { useAsync } from "../lib/hooks";
 import { errMsg, useToast } from "../lib/toast";
 
 const FEATURES = [
@@ -26,7 +28,17 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
+  const [notice, setNotice] = useState("");
+  const providers = useAsync(() => api.get<{ registration?: "open" | "approval" | "closed" }>("/auth/providers"), []);
+  const signup = providers.data?.registration ?? "open";
   if (user) return <Navigate to="/" replace />;
+
+  const showPending = (msg: string) => {
+    setNotice(msg);
+    setMode("login");
+    setPassword("");
+    setErrors({});
+  };
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -43,8 +55,9 @@ export default function Login() {
   const google = async (credential: string) => {
     setBusy(true);
     try {
-      const u = await loginWithGoogle(credential);
-      toast.success(`Welcome, ${u.full_name.split(" ")[0]}!`, "Signed in with Google.");
+      const r = await loginWithGoogle(credential);
+      if (r.pending || !r.user) { showPending(r.pending ?? ""); return; }
+      toast.success(`Welcome, ${r.user.full_name.split(" ")[0]}!`, "Signed in with Google.");
       navigate((location.state as { from?: string } | null)?.from ?? "/", { replace: true });
     } catch (e) {
       toast.error("Google sign-in failed", errMsg(e));
@@ -60,7 +73,8 @@ export default function Login() {
     try {
       if (mode === "login") await login(email, password);
       else {
-        await register(email, name, password);
+        const r = await register(email, name, password);
+        if (r.pending) { showPending(r.pending); return; }
         toast.success("Welcome to Learnix AI!", "Your account is ready.");
       }
       navigate((location.state as { from?: string } | null)?.from ?? "/", { replace: true });
@@ -101,8 +115,16 @@ export default function Login() {
           <div className="mb-8 lg:hidden"><Logo /></div>
           <h2 className="text-[28px] font-extrabold tracking-tight">{mode === "login" ? "Welcome back" : "Create your account"}</h2>
           <p className="muted mt-1 text-sm">
-            {mode === "login" ? "Sign in to continue to your workspace." : "The first account created becomes the administrator."}
+            {mode === "login" ? "Sign in to continue to your workspace."
+              : signup === "approval" ? "An administrator approves new accounts before they can sign in."
+              : "The first account created becomes the administrator."}
           </p>
+          {notice && (
+            <div role="status" className="mt-5 flex gap-2.5 rounded-2xl border border-brand-500/40 bg-brand-500/10 p-3.5 text-sm">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
+              <span>{notice}</span>
+            </div>
+          )}
           <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
             {mode === "register" && (
               <Field label="Full name" error={errors.name}>
@@ -124,12 +146,16 @@ export default function Login() {
             </Button>
           </form>
           <GoogleButton mode={mode} onCredential={google} disabled={busy} />
-          <p className="muted mt-6 text-center text-sm">
-            {mode === "login" ? "New to Learnix AI?" : "Already have an account?"}{" "}
-            <button className="font-semibold text-brand-600 hover:underline dark:text-brand-400" onClick={() => { setMode(mode === "login" ? "register" : "login"); setErrors({}); }}>
-              {mode === "login" ? "Create an account" : "Sign in"}
-            </button>
-          </p>
+          {mode === "login" && signup === "closed" ? (
+            <p className="muted mt-6 text-center text-sm">New accounts are created by an administrator. Ask yours for access.</p>
+          ) : (
+            <p className="muted mt-6 text-center text-sm">
+              {mode === "login" ? "New to Learnix AI?" : "Already have an account?"}{" "}
+              <button className="font-semibold text-brand-600 hover:underline dark:text-brand-400" onClick={() => { setMode(mode === "login" ? "register" : "login"); setErrors({}); setNotice(""); }}>
+                {mode === "login" ? (signup === "approval" ? "Request an account" : "Create an account") : "Sign in"}
+              </button>
+            </p>
+          )}
         </motion.div>
       </div>
     </div>

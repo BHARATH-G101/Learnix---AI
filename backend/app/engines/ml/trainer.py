@@ -322,9 +322,30 @@ def _clustering(df, algorithm, features, params):
     return {"pipeline": Pipeline([("prep", prep), ("model", model)]), "spec": spec}, metrics
 
 
+_ANOMALY_TRUE = ["1", "true", "yes", "anomaly", "fraud", "outlier", "-1"]
+DEFAULT_CONTAMINATION = 0.05
+
+
+def _resolve_contamination(df, label_col, params) -> tuple[float, str]:
+    """'auto' = the labelled anomaly rate when a label column exists, else a 5% prior.
+    (scikit-learn's own 'auto' threshold tends to flag far too many rows, e.g. ~18% on the sample sensors.)"""
+    c = (params or {}).get("contamination", "auto")
+    if c not in (None, "auto", ""):
+        c = float(c)
+        if not 0 < c <= 0.5:
+            raise TrainingError("Expected anomaly share must be between 0 and 0.5")
+        return c, "set manually"
+    if label_col and label_col in df.columns:
+        rate = float(df[label_col].astype(str).str.lower().isin(_ANOMALY_TRUE).mean())
+        if 0 < rate < 0.5:
+            return min(max(rate, 0.005), 0.3), f"rate of '{label_col}' in the data"
+    return DEFAULT_CONTAMINATION, "default 5% (no label column)"
+
+
 def _anomaly(df, algorithm, label_col, features, params):
     spec, X, prep, Xt = _unsupervised_matrix(df, features, target=label_col)
-    model = ALGORITHMS["anomaly"][algorithm](params)
+    contamination, source = _resolve_contamination(df, label_col, params)
+    model = ALGORITHMS["anomaly"][algorithm]({**(params or {}), "contamination": contamination})
     model.fit(Xt)
     flags = model.predict(Xt) == -1
     scores = -model.score_samples(Xt)  # higher = more anomalous
@@ -333,6 +354,7 @@ def _anomaly(df, algorithm, label_col, features, params):
     metrics = {
         "task": "anomaly", "algorithm": algorithm, "rows": int(len(df)),
         "anomalies": int(flags.sum()), "anomaly_rate": _r(flags.mean()),
+        "contamination": _r(contamination), "contamination_source": source,
         "score_threshold": _r(float(scores[flags].min()) if flags.any() else float(scores.max())),
         "score_distribution": np.histogram(scores, bins=20)[0].tolist(),
         "top_anomalies": [{"row": int(i), "score": _r(scores[i]),
@@ -342,7 +364,7 @@ def _anomaly(df, algorithm, label_col, features, params):
         "evaluation": "unsupervised; validated against labels only if a label column is supplied",
     }
     if label_col and label_col in df.columns:
-        truth = df[label_col].astype(str).str.lower().isin(["1", "true", "yes", "anomaly", "fraud", "outlier", "-1"])
+        truth = df[label_col].astype(str).str.lower().isin(_ANOMALY_TRUE)
         if truth.any():
             metrics["label_validation"] = {
                 "label_column": label_col,

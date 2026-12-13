@@ -7,8 +7,9 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, fullName: string, password: string) => Promise<void>;
-  loginWithGoogle: (credential: string) => Promise<User>;
+  /** Returns a message when the account must first be approved by an admin. */
+  register: (email: string, fullName: string, password: string) => Promise<{ pending?: string }>;
+  loginWithGoogle: (credential: string) => Promise<{ user?: User; pending?: string }>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   can: (min: Role) => boolean;
@@ -52,16 +53,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(async (email: string, full_name: string, password: string) => {
-    const r = await api.post<{ access_token: string; user: User }>("/auth/register", { email, full_name, password });
+    const r = await api.post<{ access_token?: string; user?: User; pending?: boolean; message?: string }>("/auth/register", { email, full_name, password });
+    if (r.pending || !r.access_token || !r.user) return { pending: r.message ?? "Your account is waiting for approval." };
     tokenStore.set(r.access_token);
     setUser(r.user);
+    return {};
   }, []);
 
   const loginWithGoogle = useCallback(async (credential: string) => {
-    const r = await api.post<{ access_token: string; user: User }>("/auth/google", { credential });
+    const r = await api.post<{ access_token?: string; user?: User; pending?: boolean; message?: string }>("/auth/google", { credential });
+    if (r.pending || !r.access_token || !r.user) return { pending: r.message ?? "Your account is waiting for approval." };
     tokenStore.set(r.access_token);
     setUser(r.user);
-    return r.user;
+    return { user: r.user };
   }, []);
 
   const logout = useCallback(async () => {

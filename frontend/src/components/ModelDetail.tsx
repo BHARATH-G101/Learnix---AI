@@ -123,7 +123,7 @@ export function ModelDetail({ model }: { model: MLModel }) {
     tiles.push(["Clusters", String(m.n_clusters)], ["Silhouette", num(m.silhouette), "-1 to 1, higher is better"],
       ["Davies-Bouldin", num(m.davies_bouldin), "lower is better"], ["Calinski-Harabasz", num(m.calinski_harabasz, 1), "higher is better"]);
   } else if (model.task === "anomaly") {
-    tiles.push(["Anomalies", String(m.anomalies)], ["Anomaly rate", pct(m.anomaly_rate)], ["Rows", String(m.rows)]);
+    tiles.push(["Anomalies", String(m.anomalies)], ["Anomaly rate", pct(m.anomaly_rate), m.contamination_source ? `expected ${pct(m.contamination)}: ${m.contamination_source}` : undefined], ["Rows", String(m.rows)]);
     if (m.label_validation) tiles.push(["Recall vs labels", num(m.label_validation.recall)], ["Precision vs labels", num(m.label_validation.precision)]);
   } else if (model.task === "forecast") {
     tiles.push(["MAE", num(m.mae), `naive ${num(m.baseline_mae)}`, m.mae < m.baseline_mae], ["RMSE", num(m.rmse), `naive ${num(m.baseline_rmse)}`],

@@ -45,13 +45,14 @@ class UserOut(BaseModel):
     created_at: datetime
     last_login: datetime | None = None
     google_linked: bool = False
+    approval_pending: bool = False
 
     @model_validator(mode="before")
     @classmethod
     def _google(cls, v):
         if hasattr(v, "google_sub"):
             return {**{k: getattr(v, k) for k in ("id", "email", "full_name", "role", "is_active", "created_at", "last_login")},
-                    "google_linked": bool(v.google_sub)}
+                    "google_linked": bool(v.google_sub), "approval_pending": bool(getattr(v, "approval_pending", False))}
         return v
 
 
@@ -67,6 +68,22 @@ class GoogleAuthIn(BaseModel):
 
 class ProfileUpdate(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
+
+
+class AdminCreateUser(BaseModel):
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=120)
+    password: str = Field(min_length=8, max_length=72)
+    role: Literal["admin", "analyst", "viewer"] = "analyst"
+
+    @field_validator("password")
+    @classmethod
+    def strong(cls, v: str) -> str:
+        return check_strength(v)
+
+
+class AppSettingsIn(BaseModel):
+    registration_mode: Literal["open", "approval", "closed"]
 
 
 class UserAdminUpdate(BaseModel):

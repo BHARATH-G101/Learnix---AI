@@ -1,9 +1,8 @@
-node_modules/
-.venv/
-__pycache__/
-.pytest_cache/
-frontend/dist/
-backend/data/
-.env
-backend/.env
-*.log
+# This is a PRIVATE repository. It commits .env (secrets), backend/data (database, uploads,
+# models), frontend/dist and caches so a clone has your settings and data.
+# Never make this repository public while these are committed.
+#
+# Only the package folders are left out: they are large and setup.cmd / setup.sh
+# reinstalls them on any computer in a few minutes.
+backend/.venv/
+frontend/node_modules/

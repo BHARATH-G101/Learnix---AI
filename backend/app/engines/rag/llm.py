@@ -1,4 +1,4 @@
-"""Answer generation providers: Anthropic Claude, local Ollama, or built-in extractive answering."""
+"""Answer generation providers: Anthropic Claude, Groq, local Ollama, or built-in extractive answering."""
 from __future__ import annotations
 
 import logging
@@ -34,6 +34,11 @@ def _anthropic_key() -> str | None:
     return s.anthropic_api_key or os.environ.get("ANTHROPIC_API_KEY")
 
 
+def _groq_key() -> str | None:
+    s = get_settings()
+    return (s.groq_api_key or os.environ.get("GROQ_API_KEY") or "").strip() or None
+
+
 _ollama_cache: dict = {"t": 0.0, "ok": False}
 
 
@@ -56,6 +61,8 @@ def active_provider() -> str:
     if p == "auto":
         if _anthropic_key():
             return "anthropic"
+        if _groq_key():
+            return "groq"
         if ollama_available():
             return "ollama"
         return "extractive"
@@ -65,13 +72,14 @@ def active_provider() -> str:
 def provider_status() -> dict:
     s = get_settings()
     p = active_provider()
-    model = s.anthropic_model if p == "anthropic" else s.ollama_model if p == "ollama" else "built-in extractive QA"
+    model = {"anthropic": s.anthropic_model, "groq": _groq_model_in_use(), "ollama": s.ollama_model}.get(p, "built-in extractive QA")
     return {
         "configured": s.llm_provider,
         "active": p,
         "model": model,
         "anthropic_key_configured": bool(_anthropic_key()),
-        "generative": p in ("anthropic", "ollama"),
+        "groq_key_configured": bool(_groq_key()),
+        "generative": p in ("anthropic", "groq", "ollama"),
     }
 
 
@@ -109,6 +117,65 @@ def generate_anthropic(question: str, history: list[tuple[str, str]], sources: l
     text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text").strip()
     if not text:
         raise LLMError("Empty response from model")
+    return text
+
+
+# ---------------------------------------------------------------- Groq
+_groq_model_override: dict = {"model": None}
+_GROQ_PREFERRED = ("llama-3.3-70b", "llama-4", "gpt-oss-120b", "llama", "qwen", "gpt-oss", "kimi", "deepseek", "mixtral", "gemma")
+_GROQ_NOT_CHAT = ("whisper", "tts", "guard", "playai", "distil", "embed", "vision-preview", "compound")
+
+
+def _groq_model_in_use() -> str:
+    return _groq_model_override["model"] or get_settings().groq_model
+
+
+def _groq_pick_model(headers: dict) -> str | None:
+    """If the configured model was retired, choose a current chat model from Groq's model list."""
+    s = get_settings()
+    r = httpx.get(f"{s.groq_base_url}/models", headers=headers, timeout=15)
+    if r.status_code != 200:
+        return None
+    ids = [m.get("id", "") for m in r.json().get("data", []) if m.get("active", True)]
+    chat = [i for i in ids if i and not any(x in i.lower() for x in _GROQ_NOT_CHAT)]
+    for pref in _GROQ_PREFERRED:
+        for i in chat:
+            if pref in i.lower():
+                return i
+    return chat[0] if chat else None
+
+
+def generate_groq(question: str, history: list[tuple[str, str]], sources: list[dict]) -> str:
+    s = get_settings()
+    key = _groq_key()
+    if not key:
+        raise LLMError("GROQ_API_KEY is not set")
+    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages += [{"role": r, "content": c} for r, c in history[-8:]]
+    messages.append({"role": "user", "content": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}"})
+
+    def call(model: str) -> httpx.Response:
+        return httpx.post(f"{s.groq_base_url}/chat/completions", headers=headers, timeout=120,
+                          json={"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 1500})
+
+    r = call(_groq_model_in_use())
+    if r.status_code in (400, 404) and any(w in r.text for w in ("model_not_found", "decommissioned", "does not exist", "model_decommissioned")):
+        replacement = _groq_pick_model(headers)
+        if replacement:
+            log.warning("Groq model %s is unavailable; using %s instead (set GROQ_MODEL to choose)", _groq_model_in_use(), replacement)
+            _groq_model_override["model"] = replacement
+            r = call(replacement)
+    if r.status_code == 401:
+        raise LLMError("Groq rejected the API key (check GROQ_API_KEY)")
+    if r.status_code == 429:
+        raise LLMError("Groq rate limit reached; try again shortly")
+    if r.status_code != 200:
+        raise LLMError(f"Groq returned HTTP {r.status_code}: {r.text[:200]}")
+    choices = r.json().get("choices") or [{}]
+    text = ((choices[0].get("message") or {}).get("content") or "").strip()
+    if not text:
+        raise LLMError("Empty response from Groq")
     return text
 
 
@@ -166,8 +233,8 @@ def generate_extractive(question: str, history: list[tuple[str, str]], sources: 
         chosen_vecs.append(v)
     lines = [f"- {sent} [{rank}]" for _, sent, rank in chosen]
     return "Here is what the knowledge base says:\n\n" + "\n".join(lines) + (
-        "\n\n_Answer assembled from the most relevant passages (extractive mode). Configure an Anthropic API key "
-        "or a local Ollama model in `.env` for fully generative answers._"
+        "\n\n_Answer assembled from the most relevant passages (extractive mode). Add GROQ_API_KEY (or an Anthropic "
+        "key, or a local Ollama model) in `.env` for fully generative answers._"
     )
 
 
@@ -178,6 +245,9 @@ def generate(question: str, history: list[tuple[str, str]], sources: list[dict])
     try:
         if provider == "anthropic":
             return generate_anthropic(question, history, sources), f"anthropic:{s.anthropic_model}"
+        if provider == "groq":
+            answer = generate_groq(question, history, sources)
+            return answer, f"groq:{_groq_model_in_use()}"
         if provider == "ollama":
             return generate_ollama(question, history, sources), f"ollama:{s.ollama_model}"
     except Exception as exc:  # network errors, auth errors, refusals...

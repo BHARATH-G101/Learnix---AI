@@ -27,6 +27,16 @@ class User(Base):
     google_sub: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True, index=True)
     # Login tokens issued before this moment are rejected (set on password/email reset and disabling).
     sessions_valid_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Signed up while "approval" mode was on and not yet approved by an admin (is_active is False meanwhile).
+    approval_pending: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class AppSetting(Base):
+    """Small key/value store for settings admins change in the app (e.g. who may sign up)."""
+    __tablename__ = "app_settings"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[dict] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
 class Document(Base):

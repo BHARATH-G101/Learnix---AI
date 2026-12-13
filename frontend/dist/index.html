@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Learnix AI</title>
+    <meta name="description" content="Learnix AI - self-learning knowledge platform with NLP, RAG assistant, machine learning and predictive analytics." />
+    <meta name="theme-color" content="#F5EED9" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Learnix AI" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Apply saved theme before first paint (avoids a flash).
+      try {
+        var t = localStorage.getItem("nl-theme");
+        if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t === "light") document.documentElement.classList.remove("dark");
+      } catch (e) {}
+    </script>
+    <style>
+      /* ---- Learnix launch splash (shown when the installed app / mobile web app opens) ---- */
+      #lx-splash{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;
+        padding:env(safe-area-inset-top,0) 24px env(safe-area-inset-bottom,0);cursor:pointer;-webkit-tap-highlight-color:transparent;
+        background:radial-gradient(100% 60% at 50% 40%,#3a2d0c,transparent 70%),linear-gradient(135deg,#1f1606,#2b2512);
+        --pi:#f6ecd0;--pm:#c9bb91;transition:opacity .45s ease,visibility .45s;font-family:"Inter Variable","Segoe UI",Roboto,system-ui,sans-serif}
+      #lx-splash.lt{background:radial-gradient(120% 70% at 85% 105%,#f9e6af,transparent 70%),radial-gradient(90% 60% at 0% 0%,#fcfaf3,transparent 70%),linear-gradient(135deg,#f9f5e8,#f5eed7 55%,#f8f3e3);--pi:#41381b;--pm:#8b805f}
+      #lx-splash.out{opacity:0;visibility:hidden}
+      #lx-splash .mark{width:min(64vw,300px);height:min(64vw,300px);overflow:visible}
+      #lx-splash .word{display:flex;margin-top:6px;font-weight:800;font-size:min(10vw,42px);letter-spacing:-.02em;color:var(--pi);overflow:hidden;padding:0 2px 6px}
+      #lx-splash .word span{display:inline-block;transform:translateY(120%);opacity:0;white-space:pre}
+      #lx-splash .word .ai{background:linear-gradient(90deg,#C9961A,#F2D46B 55%,#E3B930);-webkit-background-clip:text;background-clip:text;color:transparent}
+      #lx-splash.lt .word .ai{background-image:linear-gradient(90deg,#A87808,#C99A16 55%,#A87808)}
+      #lx-splash .tag{font-size:13px;color:var(--pm);opacity:0;text-align:center}
+      #lx-splash .core{transform-box:fill-box;transform-origin:center;opacity:0;transform:scale(.5)}
+      #lx-splash .pins{opacity:0}
+      #lx-splash .trace path{stroke-dasharray:1;stroke-dashoffset:1}
+      #lx-splash .nd{transform-box:fill-box;transform-origin:center;transform:scale(0)}
+      #lx-splash .badge,#lx-splash .aig{transform-box:fill-box;transform-origin:center;transform:scale(0)}
+      #lx-splash .halo{fill:none;stroke:#E3B930;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+      #lx-splash .orbit{opacity:0}
+      #lx-splash.go .core{animation:lxcin .6s cubic-bezier(.2,.9,.3,1.2) .1s forwards}
+      #lx-splash.go .pins{animation:lxfade .4s ease .45s forwards}
+      #lx-splash.go .trace path{animation:lxdraw .65s cubic-bezier(.5,.1,.3,1) forwards;animation-delay:calc(.6s + var(--d)*.55s)}
+      #lx-splash.go .nd{animation:lxpop .45s cubic-bezier(.3,1.7,.5,1) forwards;animation-delay:calc(1.1s + var(--d)*.6s)}
+      #lx-splash.go .nd.tw{animation:lxpop .45s cubic-bezier(.3,1.7,.5,1) forwards,lxtwinkle 3.2s ease-in-out infinite;animation-delay:calc(1.1s + var(--d)*.6s),calc(3.2s + var(--d)*1.6s)}
+      #lx-splash.go .badge{animation:lxpop .55s cubic-bezier(.3,1.7,.5,1) 2s forwards}
+      #lx-splash.go .aig{animation:lxpop .45s cubic-bezier(.3,1.7,.5,1) 2.2s forwards}
+      #lx-splash.go .halo{animation:lxhalo 1s ease-out 2.05s forwards}
+      #lx-splash.go .orbit{animation:lxfade .8s ease 2.6s forwards}
+      #lx-splash.go .word span{animation:lxrise .55s cubic-bezier(.2,.9,.3,1) forwards;animation-delay:calc(2s + var(--i)*.05s)}
+      #lx-splash.go .tag{animation:lxfade .6s ease 2.7s forwards}
+      @keyframes lxcin{to{opacity:1;transform:scale(1)}}
+      @keyframes lxfade{to{opacity:1}}
+      @keyframes lxdraw{to{stroke-dashoffset:0}}
+      @keyframes lxpop{to{transform:scale(1)}}
+      @keyframes lxrise{to{transform:translateY(0);opacity:1}}
+      @keyframes lxhalo{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+      @keyframes lxtwinkle{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+      @media (prefers-reduced-motion:reduce){#lx-splash.go *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+    </style>
+    <script type="module" crossorigin src="/assets/index-C0Agv-0H.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/react-BOEIKW87.js">
+    <link rel="modulepreload" crossorigin href="/assets/motion-BWk1EJIY.js">
+    <link rel="modulepreload" crossorigin href="/assets/charts-t_mNWK0k.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-Wk40pZnP.css">
+  </head>
+  <body>
+    <div id="lx-splash" role="img" aria-label="Learnix AI is starting">
+      <svg class="mark" viewBox="140 59 308 308" aria-hidden="true">
+        <defs><linearGradient id="lxg" gradientUnits="userSpaceOnUse" x1="130" y1="60" x2="460" y2="360"><stop stop-color="#C9961A"/><stop offset=".35" stop-color="#E3B930"/><stop offset=".52" stop-color="#FBEFA8"/><stop offset=".7" stop-color="#E3B930"/><stop offset="1" stop-color="#C9961A"/></linearGradient></defs>
+        <g><g fill="none" stroke="url(#lxg)" stroke-linecap="round" stroke-linejoin="round"><rect class="core" x="250" y="160" width="100" height="100" rx="17" stroke-width="8"/><rect class="core" x="262" y="172" width="76" height="76" rx="9" stroke-width="3.5"/><g class="pins" stroke-width="4.5" stroke-linecap="butt"><path d="M264 160 V151 M264 260 V269 M250 172 H241 M350 172 H359"/><path d="M276 160 V151 M276 260 V269 M250 184 H241 M350 184 H359"/><path d="M288 160 V151 M288 260 V269 M250 196 H241 M350 196 H359"/><path d="M300 160 V151 M300 260 V269 M250 208 H241 M350 208 H359"/><path d="M312 160 V151 M312 260 V269 M250 220 H241 M350 220 H359"/><path d="M324 160 V151 M324 260 V269 M250 232 H241 M350 232 H359"/><path d="M336 160 V151 M336 260 V269 M250 244 H241 M350 244 H359"/></g><g class="trace" stroke-width="3.5"><path d="M264 151 L264 136 L244 116 L244 104"/><path d="M276 151 L276 112"/><path d="M300 151 L300 124 L318 106 L318 84"/><path d="M312 151 L312 128"/><path d="M359 172 L378 172 L396 154 L420 154"/><path d="M359 196 L404 196"/><path d="M359 220 L388 220 L404 236 L436 236"/><path d="M359 244 L374 244 L396 266 L416 266"/><path d="M264 269 L264 282 L246 300 L246 324"/><path d="M288 269 L288 306"/><path d="M312 269 L312 296 L330 314 L354 314"/><path d="M336 269 L336 284 L356 300 L372 300"/><path d="M300 269 L300 322 L320 342"/><path d="M241 172 L222 172 L202 152 L180 152"/><path d="M241 196 L200 196"/><path d="M241 220 L214 220 L192 242 L152 242"/><path d="M241 244 L226 244 L208 262 L208 282"/><path d="M336 151 L336 126 L360 102 L388 102"/></g></g><g fill="#FFFFFF" stroke="url(#lxg)" stroke-width="3.5"><circle cx="276" cy="112" r="6"/><circle cx="318" cy="84" r="9"/><circle cx="404" cy="196" r="6"/><circle cx="436" cy="236" r="8.5"/><circle cx="246" cy="324" r="5.5"/><circle cx="354" cy="314" r="6"/><circle cx="320" cy="342" r="9"/><circle cx="200" cy="196" r="6"/><circle cx="152" cy="242" r="9"/></g><g fill="url(#lxg)"><circle cx="244" cy="104" r="5"/><circle cx="318" cy="84" r="3.8"/><circle cx="312" cy="128" r="4"/><circle cx="420" cy="154" r="6"/><circle cx="436" cy="236" r="3.6"/><circle cx="416" cy="266" r="8"/><circle cx="288" cy="306" r="5"/><circle cx="372" cy="300" r="4.5"/><circle cx="320" cy="342" r="3.8"/><circle cx="180" cy="152" r="6"/><circle cx="152" cy="242" r="3.8"/><circle cx="208" cy="282" r="5"/><circle cx="300" cy="210" r="6"/></g><circle class="badge" cx="410" cy="102" r="21" fill="#FFFFFF" stroke="url(#lxg)" stroke-width="4"/><g transform="translate(-14.5 -10)"><g class="aig" fill="#C79A12" fill-rule="evenodd"><path d="M413 121 L418 103 H424 L429 121 H424.5 L423.3 116.5 H419.7 L418.5 121 Z M420.6 112.5 H422.4 L421.5 108 Z"/><rect x="432" y="103" width="5" height="18" rx="1"/></g></g></g>
+        <circle class="halo" cx="410" cy="102" r="21"/>
+        <g class="orbit"><circle cx="300" cy="210" r="152" fill="none" stroke="#E3B930" stroke-opacity=".28" stroke-width="1.5" stroke-dasharray="3 7"/>
+          <g><circle cx="452" cy="210" r="5" fill="#E3B930"/><animateTransform attributeName="transform" type="rotate" from="0 300 210" to="360 300 210" dur="9s" repeatCount="indefinite"/></g></g>
+      </svg>
+      <div class="word" aria-hidden="true"><span style="--i:0">L</span><span style="--i:1">e</span><span style="--i:2">a</span><span style="--i:3">r</span><span style="--i:4">n</span><span style="--i:5">i</span><span style="--i:6">x</span><span style="--i:7"> </span><span class="ai" style="--i:8">A</span><span class="ai" style="--i:9">I</span></div>
+      <div class="tag" aria-hidden="true">Learns continuously. Predicts ahead.</div>
+    </div>
+    <script>
+      // Launch splash: every fresh launch of the installed app (standalone) and the first open per session
+      // on phones/tablets. Add ?splash=1 to any URL to preview it on desktop.
+      (function () {
+        var s = document.getElementById("lx-splash");
+        var mq = function (q) { return window.matchMedia && matchMedia(q).matches; };
+        var forced = /[?&]splash=1\b/.test(location.search);
+        var standalone = mq("(display-mode: standalone)") || mq("(display-mode: window-controls-overlay)") || navigator.standalone === true;
+        var touchDevice = mq("(pointer: coarse)") && Math.min(screen.width, screen.height) < 900;
+        var seen = false;
+        try { seen = sessionStorage.getItem("lx-splash") === "1"; } catch (e) {}
+        if (!(forced || ((standalone || touchDevice) && !seen))) { s.parentNode.removeChild(s); return; }
+        try { sessionStorage.setItem("lx-splash", "1"); } catch (e) {}
+
+        var light = document.documentElement.className.indexOf("dark") === -1;
+        if (light) {
+          s.className = "lt";
+          var lc = ["#A87808", "#C99A16", "#D8AB22", "#C99A16", "#A87808"];
+          s.querySelectorAll("#lxg stop").forEach(function (st, i) { st.setAttribute("stop-color", lc[i]); });
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", light ? "#f5eed9" : "#1f1606");
+        s.style.display = "flex";
+
+        var still = mq("(prefers-reduced-motion: reduce)");
+        var cx = 300, cy = 210, MAX = 190;
+        s.querySelectorAll(".trace path").forEach(function (p) {
+          p.setAttribute("pathLength", "1");
+          var e = p.getPointAtLength(p.getTotalLength());
+          p.style.setProperty("--d", Math.min(1, Math.hypot(e.x - cx, e.y - cy) / MAX).toFixed(2));
+        });
+        s.querySelectorAll(".mark circle:not(.badge):not(.halo)").forEach(function (c, i) {
+          if (c.closest(".orbit")) return;
+          c.classList.add("nd");
+          if (i % 3 === 0) c.classList.add("tw");
+          c.style.setProperty("--d", Math.min(1, Math.hypot(+c.getAttribute("cx") - cx, +c.getAttribute("cy") - cy) / MAX).toFixed(2));
+        });
+        if (still) { var a = s.querySelector("animateTransform"); if (a) a.parentNode.removeChild(a); }
+        s.classList.add("go");
+
+        var t0 = Date.now(), done = false;
+        function hide() {
+          if (done) return;
+          done = true;
+          s.classList.add("out");
+          var dark = document.documentElement.classList.contains("dark");
+          if (meta) meta.setAttribute("content", dark ? "#000000" : "#F5EED9");
+          setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 500);
+        }
+        function finish() { setTimeout(hide, Math.max(0, (still ? 900 : 3400) - (Date.now() - t0))); }
+        if (document.readyState === "complete") finish(); else window.addEventListener("load", finish);
+        s.addEventListener("click", function () { if (Date.now() - t0 > 400) hide(); });
+        setTimeout(hide, 8000); // never block the app if something above fails
+      })();
+    </script>
+    <div id="root"></div>
+  </body>
+</html>

@@ -210,7 +210,7 @@ export default function MachineLearning() {
                 {task === "anomaly" && (
                   <Field label="Expected anomaly share">
                     <Select className="input" value={contamination} onChange={(e) => setContamination(e.target.value)}>
-                      <option value="auto">Auto</option>
+                      <option value="auto">Auto (label rate, else 5%)</option>
                       {["0.01", "0.02", "0.03", "0.05", "0.1"].map((v) => <option key={v} value={v}>{Number(v) * 100}%</option>)}
                     </Select>
                   </Field>
@@ -260,7 +260,31 @@ export default function MachineLearning() {
           <Card icon={BrainCircuit} title="Trained models" subtitle="Training history">
             {models.error && <ErrorBox message={models.error} />}
             {models.data?.filter((m) => m.task !== "forecast").length ? (
-              <div className="overflow-x-auto">
+              <>
+              <div className="space-y-2.5 md:hidden">
+                {models.data.filter((m) => m.task !== "forecast").map((m) => {
+                  const pm = primaryMetric(m);
+                  return (
+                    <div key={m.id} className="rounded-2xl border border-white/80 bg-white/50 p-3.5 dark:border-white/10 dark:bg-white/[.04]">
+                      <div className="flex items-start justify-between gap-2">
+                        <button className="min-w-0 text-left" onClick={() => void open(m)}>
+                          <p className="truncate font-semibold">{m.name}</p>
+                          <p className="muted text-xs">#{m.id} · {ALGO_LABELS[m.algorithm]} · {timeAgo(m.created_at)}</p>
+                        </button>
+                        <StatusBadge status={m.status} />
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                        <span className="text-sm"><Badge tone="purple">{m.task}</Badge>{m.status === "ready" && <> <span className="muted ml-1 text-xs">{pm.label}</span> <b>{pm.value}</b></>}</span>
+                        <span className="flex shrink-0">
+                          <button className="btn-ghost !p-2" onClick={() => void open(m)} aria-label="View evaluation"><Eye className="h-4 w-4" /></button>
+                          {can("analyst") && <button className="btn-ghost !p-2 hover:!text-rose-500" onClick={() => void removeModel(m)} aria-label="Delete model"><Trash2 className="h-4 w-4" /></button>}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[720px]">
                   <thead><tr className="border-b border-slate-200 dark:border-white/5">
                     {["Model", "Task", "Key metric", "Status", "Trained", ""].map((h) => <th key={h} className="table-head">{h}</th>)}
@@ -285,6 +309,7 @@ export default function MachineLearning() {
                   </tbody>
                 </table>
               </div>
+              </>
             ) : <EmptyState icon={BrainCircuit} title="No models yet" description="Select a dataset and train your first model." />}
           </Card>
         </div>

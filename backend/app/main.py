@@ -65,7 +65,7 @@ async def unhandled(_: Request, exc: Exception):
     return JSONResponse({"detail": "An unexpected server error occurred."}, status_code=500)
 
 
-for r in (auth.router, auth.users_router, knowledge.router, chat.router, nlp.router, ml.router, insights.router,
+for r in (auth.router, auth.users_router, auth.admin_router, knowledge.router, chat.router, nlp.router, ml.router, insights.router,
           reports.router):
     app.include_router(r)
 

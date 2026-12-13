@@ -54,7 +54,25 @@ export default function Predictive() {
 
         <Card icon={History} title="Prediction history" subtitle="Every scoring and forecasting run is stored and can be exported">
           {runs.loading && !runs.data ? <Spinner /> : runs.data?.length ? (
-            <div className="overflow-x-auto">
+            <>
+            <div className="space-y-2.5 md:hidden">
+              {runs.data.map((r) => (
+                <div key={r.id} className="rounded-2xl border border-white/80 bg-white/50 p-3.5 dark:border-white/10 dark:bg-white/[.04]">
+                  <div className="flex items-start justify-between gap-2">
+                    <button className="min-w-0 text-left" onClick={() => void openRun(r.id)}>
+                      <p className="font-semibold">Run #{r.id} <span className="muted text-xs font-normal">· {r.input_rows} rows · {timeAgo(r.created_at)}</span></p>
+                      <p className="muted truncate text-xs">{modelName(r.model_id)}</p>
+                    </button>
+                    <span className="flex shrink-0">
+                      <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => void exportRun(r.id, "pdf")}>PDF</button>
+                      <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => void exportRun(r.id, "csv")}>CSV</button>
+                    </span>
+                  </div>
+                  <p className="muted mt-1.5 text-xs">{summaryText(r.summary)}</p>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[640px]">
                 <thead><tr className="border-b border-slate-200 dark:border-white/5">
                   {["Run", "Model", "Rows", "Summary", "When", "Export"].map((h) => <th key={h} className="table-head">{h}</th>)}
@@ -76,6 +94,7 @@ export default function Predictive() {
                 </tbody>
               </table>
             </div>
+            </>
           ) : <EmptyState icon={History} title="No predictions yet" description="Run a prediction or forecast to see it here." />}
         </Card>
       </div>
