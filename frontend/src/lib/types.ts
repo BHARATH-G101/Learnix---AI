@@ -50,8 +50,9 @@ export interface Entry {
 
 export interface Source {
   rank: number;
-  entry_id: number;
-  document_id: number;
+  entry_id: number | null;
+  document_id: number | null;
+  attachment?: boolean; // a file attached to the chat, not a knowledge-base entry
   title: string;
   category: string | null;
   score: number;
@@ -67,8 +68,17 @@ export interface ChatMessage {
   sources: Source[];
   mode: string | null;
   feedback: number | null;
+  attachments?: ChatFile[];
   created_at: string;
   pending?: boolean;
+}
+
+export interface ChatFile {
+  id: number;
+  filename: string;
+  kind: string;
+  size_bytes: number;
+  chars: number;
 }
 
 export interface Conversation {

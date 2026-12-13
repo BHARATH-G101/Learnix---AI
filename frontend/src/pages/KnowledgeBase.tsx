@@ -161,7 +161,7 @@ export default function KnowledgeBase() {
                 : semResults.length ? (
                   <div className="space-y-3">
                     {semResults.map((r) => (
-                      <button key={r.entry_id} onClick={() => void openEntry(r.entry_id)} className="block w-full rounded-xl border border-slate-200 p-4 text-left transition hover:border-brand-500/50 dark:border-white/5">
+                      <button key={r.entry_id ?? r.rank} onClick={() => { if (r.entry_id != null) void openEntry(r.entry_id); }} className="block w-full rounded-xl border border-slate-200 p-4 text-left transition hover:border-brand-500/50 dark:border-white/5">
                         <div className="flex items-center justify-between gap-3">
                           <p className="font-semibold">{r.title}</p>
                           <div className="flex items-center gap-2">

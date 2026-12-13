@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Bot, CheckCircle2, ChevronDown, FileText, History, Loader2, MessageSquarePlus, PanelLeft, Paperclip, Pencil, Send, Sparkles, ThumbsDown, ThumbsUp, Trash2, User, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Markdown } from "../components/Markdown";
 import { LogoMark } from "../components/Logo";
@@ -11,11 +11,12 @@ import { api } from "../lib/api";
 import { timeAgo } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { errMsg, useToast } from "../lib/toast";
-import type { ChatMessage, Conversation, Doc } from "../lib/types";
+import type { ChatFile, ChatMessage, Conversation, Doc } from "../lib/types";
 import { useAuth } from "../lib/auth";
 import { Select } from "../components/Select";
 
 const CHAT_ACCEPT = ".pdf,.docx,.txt,.md,.csv,.json";
+const fmtSize = (b: number) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024)} KB` : `${(b / 1048576).toFixed(1)} MB`);
 
 const SUGGESTIONS = [
   "Summarise what the knowledge base says about machine learning evaluation",
@@ -39,15 +40,16 @@ function SourceList({ m, highlight }: { m: ChatMessage; highlight: number | null
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="mt-2 grid gap-2 md:grid-cols-2">
               {m.sources.map((s) => (
-                <Link to={`/knowledge?entry=${s.entry_id}`} key={s.entry_id}
-                      className={clsx("rounded-xl border p-3 text-left transition hover:border-brand-500/50",
+                <Link to={s.attachment ? "#" : `/knowledge?entry=${s.entry_id}`} key={`${s.rank}-${s.entry_id ?? "f"}`}
+                      onClick={(e) => { if (s.attachment) e.preventDefault(); }}
+                      className={clsx("rounded-xl border p-3 text-left transition hover:border-brand-500/50", s.attachment && "cursor-default",
                         highlight === s.rank ? "border-brand-500 bg-brand-500/5" : "border-slate-200 dark:border-white/10")}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-1.5 text-xs font-semibold">
                       <span className="grid h-4 w-4 shrink-0 place-items-center rounded bg-brand-500/15 text-[10px] text-brand-600 dark:text-brand-400">{s.rank}</span>
                       <span className="truncate">{s.title}</span>
                     </span>
-                    <Badge tone="blue">{Math.round(s.score * 100)}% match</Badge>
+                    {s.attachment ? <Badge tone="purple">attached file</Badge> : <Badge tone="blue">{Math.round(s.score * 100)}% match</Badge>}
                   </div>
                   <p className="muted mt-1.5 line-clamp-3 text-xs">{s.excerpt}</p>
                 </Link>
@@ -78,6 +80,19 @@ function MessageBubble({ m, onFeedback }: { m: ChatMessage; onFeedback: (id: num
         {isUser ? <User className="h-4 w-4" /> : <LogoMark size={32} />}
       </span>
       <div className={clsx("max-w-[85%] min-w-0", isUser && "text-right")}>
+        {isUser && !!m.attachments?.length && (
+          <div className="mb-1.5 flex flex-wrap justify-end gap-1.5">
+            {m.attachments.map((f) => (
+              <span key={f.id} className="inline-flex max-w-full items-center gap-1.5 rounded-xl border border-white/80 bg-[#FBF8EE] py-1 pl-1 pr-2.5 text-left text-xs shadow-soft dark:border-white/10 dark:bg-[#141414]">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-500/15 text-[9px] font-bold uppercase text-brand-700 dark:text-brand-400">{f.kind.slice(0, 4)}</span>
+                <span className="flex min-w-0 flex-col leading-tight">
+                  <span className="max-w-[170px] truncate font-medium">{f.filename}</span>
+                  <span className="muted text-[10px]">{fmtSize(f.size_bytes)}</span>
+                </span>
+              </span>
+            ))}
+          </div>
+        )}
         <div className={clsx("inline-block rounded-2xl px-4 py-3 text-left text-sm leading-relaxed",
           isUser ? "rounded-tr-sm bg-brand-gradient text-ink shadow-glow" : "glass rounded-tl-sm")}>
           {m.pending ? (
@@ -135,37 +150,52 @@ export default function Assistant() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingConv, setLoadingConv] = useState(false);
   const [input, setInput] = useState("");
-  // Files added from the chat bar go into the knowledge base (same pipeline as Knowledge Acquisition).
+  // Files attached to the next message (like ChatGPT / Claude): read right away and used for the answer.
+  // "Save to knowledge" optionally also adds one to the knowledge base (analysts and admins).
   const { user } = useAuth();
-  const canUpload = user?.role !== "viewer";
+  const canSaveToKb = user?.role !== "viewer";
   const fileRef = useRef<HTMLInputElement>(null);
-  const [atts, setAtts] = useState<{ id: number; name: string; status: string; error?: string | null }[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const attach = async (list: FileList | null) => {
-    const files = Array.from(list ?? []).filter((f) => CHAT_ACCEPT.split(",").some((x) => f.name.toLowerCase().endsWith(x)));
-    if (!files.length) { if (list?.length) toast.error("Unsupported file", "Use PDF, DOCX, TXT, MD, CSV or JSON."); return; }
-    setUploading(true);
+  type Att = { key: string; file: File; status: "reading" | "ready" | "failed"; meta?: ChatFile; error?: string; kb?: "saving" | "saved" };
+  const [atts, setAtts] = useState<Att[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const attach = async (list: FileList | File[] | null) => {
+    const all = Array.from(list ?? []);
+    const files = all.filter((f) => CHAT_ACCEPT.split(",").some((x) => f.name.toLowerCase().endsWith(x)));
+    if (all.length > files.length) toast.error("Some files can't be attached", "Attach PDF, DOCX, TXT, MD, CSV or JSON files.");
+    const room = 5 - atts.length;
+    if (files.length > room) toast.error("Up to 5 files per message");
+    const add = files.slice(0, Math.max(0, room)).map((file) => ({ key: `${file.name}-${file.size}-${Math.random()}`, file, status: "reading" as const }));
+    if (!add.length) return;
+    setAtts((prev) => [...prev, ...add]);
+    await Promise.all(add.map(async (a) => {
+      try {
+        const fd = new FormData();
+        fd.append("files", a.file);
+        const r = await api.upload<{ accepted: ChatFile[]; rejected: { filename: string; error: string }[] }>("/chat/attachments", fd);
+        const meta = r.accepted[0];
+        setAtts((prev) => prev.map((x) => x.key !== a.key ? x : meta ? { ...x, status: "ready", meta }
+          : { ...x, status: "failed", error: r.rejected[0]?.error ?? "Could not read this file" }));
+      } catch (e) {
+        setAtts((prev) => prev.map((x) => (x.key === a.key ? { ...x, status: "failed", error: errMsg(e) } : x)));
+      }
+    }));
+  };
+  const saveToKb = async (a: Att) => {
+    setAtts((prev) => prev.map((x) => (x.key === a.key ? { ...x, kb: "saving" } : x)));
     try {
       const fd = new FormData();
-      files.slice(0, 10).forEach((f) => fd.append("files", f));
+      fd.append("files", a.file);
       const r = await api.upload<{ accepted: Doc[]; rejected: { filename: string; error: string }[] }>("/acquisition/upload", fd);
-      setAtts((prev) => [...prev, ...r.accepted.map((d) => ({ id: d.id, name: d.filename ?? d.title, status: d.status }))]);
-      r.rejected.forEach((x) => toast.error(`Couldn't add ${x.filename}`, x.error));
-    } catch (e) { toast.error("Upload failed", errMsg(e)); } finally { setUploading(false); }
+      if (r.rejected.length) throw new Error(r.rejected[0].error);
+      setAtts((prev) => prev.map((x) => (x.key === a.key ? { ...x, kb: "saved" } : x)));
+      toast.success("Added to the knowledge base", `${a.file.name} is being learned and will be searchable everywhere.`);
+    } catch (e) {
+      setAtts((prev) => prev.map((x) => (x.key === a.key ? { ...x, kb: undefined } : x)));
+      toast.error("Could not add to the knowledge base", errMsg(e));
+    }
   };
-  // Follow processing until each file is learned (or fails).
-  useEffect(() => {
-    const pending = atts.filter((a) => a.status === "pending" || a.status === "processing");
-    if (!pending.length) return;
-    const timer = setTimeout(async () => {
-      const updates = await Promise.all(pending.map((a) => api.get<Doc>(`/documents/${a.id}`).catch(() => null)));
-      setAtts((prev) => prev.map((a) => {
-        const u = updates.find((d) => d?.id === a.id);
-        return u ? { ...a, status: u.status, error: u.error } : a;
-      }));
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [atts]);
+  const reading = atts.some((a) => a.status === "reading");
+  const readyFiles = atts.filter((a) => a.status === "ready" && a.meta).map((a) => a.meta as ChatFile);
   const [category, setCategory] = useState("");
   const [sending, setSending] = useState(false);
   const [showList, setShowList] = useState(true);
@@ -190,22 +220,26 @@ export default function Assistant() {
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
   const send = async (text: string) => {
-    const msg = text.trim();
-    if (!msg || sending) return;
+    const files = readyFiles;
+    const msg = text.trim() || (files.length ? "Please read the attached file" + (files.length > 1 ? "s" : "") + " and summarise the key points." : "");
+    if (!msg || sending || reading) return;
     setInput("");
+    const sentAtts = atts;
+    setAtts([]);
     setSending(true);
     const now = new Date().toISOString();
-    setMessages((m) => [...m, { id: -Date.now(), role: "user", content: msg, sources: [], mode: null, feedback: null, created_at: now },
+    setMessages((m) => [...m, { id: -Date.now(), role: "user", content: msg, sources: [], mode: null, feedback: null, attachments: files, created_at: now },
                              { id: -Date.now() - 1, role: "assistant", content: "", sources: [], mode: null, feedback: null, created_at: now, pending: true }]);
     try {
       const r = await api.post<{ conversation: Conversation; message: ChatMessage }>("/chat/message",
-        { message: msg, conversation_id: convId, category: category || null });
+        { message: msg, conversation_id: convId, category: category || null, attachment_ids: files.map((f) => f.id) });
       setMessages((m) => [...m.slice(0, -2), { ...m[m.length - 2] }, r.message]);
       if (!convId) { skipLoad.current = true; navigate(`/assistant/${r.conversation.id}`, { replace: true }); }
       void convs.reload(true);
     } catch (e) {
       setMessages((m) => m.slice(0, -2));
-      setInput(msg);
+      setInput(text);
+      setAtts(sentAtts);
       toast.error("The assistant could not answer", errMsg(e));
     } finally {
       setSending(false);
@@ -213,6 +247,10 @@ export default function Assistant() {
   };
 
   const onSubmit = (e: FormEvent) => { e.preventDefault(); void send(input); };
+  const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = Array.from(e.clipboardData.files);
+    if (pasted.length) { e.preventDefault(); void attach(pasted); }
+  };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); }
   };
@@ -250,16 +288,27 @@ export default function Assistant() {
           {atts.length > 0 && (
             <div className="mx-auto mb-2 flex max-w-3xl flex-wrap gap-1.5 lg:max-w-none">
               {atts.map((a) => (
-                <span key={a.id} className={clsx("inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs shadow-soft",
-                  "border-white/80 bg-[#FBF8EE] dark:border-white/10 dark:bg-[#141414]")}>
-                  {a.status === "completed" ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                    : a.status === "failed" ? <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-500" />
-                    : a.status === "duplicate" ? <FileText className="h-3.5 w-3.5 shrink-0 text-brand-600" />
-                    : <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-600" />}
-                  <span className="max-w-[140px] truncate font-medium sm:max-w-[220px]">{a.name}</span>
-                  <span className="muted shrink-0">{a.status === "completed" ? "ready - ask about it" : a.status === "failed" ? "failed" : a.status === "duplicate" ? "already learned" : "learning..."}</span>
-                  <button type="button" className="muted -mr-1 rounded-full p-0.5 hover:text-rose-500" aria-label={`Remove ${a.name}`}
-                          onClick={() => setAtts((prev) => prev.filter((x) => x.id !== a.id))}><X className="h-3 w-3" /></button>
+                <span key={a.key} title={a.error ?? a.file.name}
+                      className={clsx("inline-flex max-w-full items-center gap-1.5 rounded-xl border py-1 pl-1.5 pr-2 text-xs shadow-soft",
+                        a.status === "failed" ? "border-rose-500/40 bg-rose-500/10" : "border-white/80 bg-[#FBF8EE] dark:border-white/10 dark:bg-[#141414]")}>
+                  <span className={clsx("grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[9px] font-bold uppercase",
+                    a.status === "failed" ? "bg-rose-500/15 text-rose-500" : "bg-brand-500/15 text-brand-700 dark:text-brand-400")}>
+                    {a.status === "reading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : a.status === "failed" ? <AlertCircle className="h-3.5 w-3.5" /> : (a.file.name.split(".").pop() ?? "").slice(0, 4)}
+                  </span>
+                  <span className="flex min-w-0 flex-col leading-tight">
+                    <span className="max-w-[150px] truncate font-medium sm:max-w-[220px]">{a.file.name}</span>
+                    <span className="muted text-[10px]">
+                      {a.status === "reading" ? "Reading..." : a.status === "failed" ? (a.error ?? "Could not read") : `${fmtSize(a.file.size)} · ready`}
+                    </span>
+                  </span>
+                  {a.status === "ready" && canSaveToKb && (
+                    a.kb === "saved" ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-label="Saved to knowledge base" />
+                      : <button type="button" disabled={a.kb === "saving"} onClick={() => void saveToKb(a)}
+                                className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 hover:bg-brand-500/15 disabled:opacity-60 dark:text-brand-400"
+                                title="Also add this file to the knowledge base">{a.kb === "saving" ? "Saving..." : "+ Knowledge"}</button>
+                  )}
+                  <button type="button" className="muted rounded-full p-0.5 hover:text-rose-500" aria-label={`Remove ${a.file.name}`}
+                          onClick={() => setAtts((prev) => prev.filter((x) => x.key !== a.key))}><X className="h-3 w-3" /></button>
                 </span>
               ))}
             </div>
@@ -271,25 +320,25 @@ export default function Assistant() {
                 <History className="h-5 w-5" />
               </button>
             )}
-            {canUpload && (
+            {(
               <>
-                <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
+                <button type="button" onClick={() => fileRef.current?.click()} disabled={atts.length >= 5}
                         className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-brand-500/15 hover:text-brand-700 disabled:opacity-60 dark:text-navy-300 dark:hover:text-brand-400"
-                        aria-label="Upload a file to learn from" title="Upload PDF, DOCX, TXT, MD, CSV or JSON">
-                  {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Paperclip className="h-5 w-5" />}
+                        aria-label="Attach files" title="Attach PDF, DOCX, TXT, MD, CSV or JSON (up to 5)">
+                  <Paperclip className="h-5 w-5" />
                 </button>
                 <input ref={fileRef} type="file" multiple accept={CHAT_ACCEPT} className="hidden"
                        onChange={(e) => { void attach(e.target.files); e.target.value = ""; }} />
               </>
             )}
-            <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey} rows={1} maxLength={8000}
-                      placeholder="Ask Learnix AI anything..."
+            <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey} onPaste={onPaste} rows={1} maxLength={8000}
+                      placeholder={atts.length ? "Ask about the file..." : "Ask Learnix AI anything..."}
                       className="max-h-40 min-h-[40px] min-w-0 flex-1 resize-none bg-transparent py-2.5 text-sm leading-5 outline-none placeholder:truncate" aria-label="Message" />
-            <button type="submit" disabled={!input.trim() || sending} className="btn-primary h-10 w-10 shrink-0 !p-0" aria-label="Send">
+            <button type="submit" disabled={(!input.trim() && !readyFiles.length) || sending || reading} className="btn-primary h-10 w-10 shrink-0 !p-0" aria-label="Send">
               <Send className="h-4 w-4" />
             </button>
           </div>
-          <p className="muted mt-1.5 hidden text-center text-[11px] lg:block">Enter to send · Shift+Enter for a new line</p>
+          <p className="muted mt-1.5 hidden text-center text-[11px] lg:block">Enter to send · Shift+Enter for a new line · drop files here to attach</p>
         </form>
   );
 
@@ -351,7 +400,15 @@ export default function Assistant() {
         document.body,
       )}
 
-      <section className={clsx("flex min-w-0 flex-1 flex-col", isPhone ? "min-h-[calc(100dvh-9rem)]" : "card lg:min-h-0 lg:overflow-hidden")}>
+      <section className={clsx("relative flex min-w-0 flex-1 flex-col", isPhone ? "min-h-[calc(100dvh-9rem)]" : "card lg:min-h-0 lg:overflow-hidden")}
+               onDragOver={(e: DragEvent) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragging(true); } }}
+               onDragLeave={(e: DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false); }}
+               onDrop={(e: DragEvent) => { e.preventDefault(); setDragging(false); void attach(e.dataTransfer.files); }}>
+        {dragging && (
+          <div className="pointer-events-none absolute inset-2 z-30 grid place-items-center rounded-[20px] border-2 border-dashed border-brand-500 bg-brand-500/10 backdrop-blur-sm">
+            <p className="flex items-center gap-2 text-sm font-semibold text-brand-700 dark:text-brand-400"><Paperclip className="h-4 w-4" /> Drop files to attach them</p>
+          </div>
+        )}
         {!isPhone && <header className="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/5">
           <button className="btn-ghost hidden !p-2 md:inline-flex" onClick={() => setShowList(!showList)} aria-label="Toggle conversation list"><PanelLeft className="h-4 w-4" /></button>
           <Bot className="h-5 w-5 text-brand-600 dark:text-brand-400" />

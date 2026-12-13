@@ -120,6 +120,7 @@ class ChatIn(BaseModel):
     message: str = Field(min_length=1, max_length=8000)
     conversation_id: int | None = None
     category: str | None = None
+    attachment_ids: list[int] = Field(default_factory=list, max_length=5)
 
 
 class FeedbackIn(BaseModel):

@@ -121,6 +121,10 @@ def _add_missing_columns() -> None:
         if "sessions_valid_after" not in cols:
             conn.execute(text("ALTER TABLE users ADD COLUMN sessions_valid_after TIMESTAMP"))
         conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_google_sub ON users (google_sub)"))
+    msg_cols = {c["name"] for c in inspect(engine).get_columns("messages")}
+    if "attachments" not in msg_cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE messages ADD COLUMN attachments JSON"))
     _make_paths_portable()
 
 

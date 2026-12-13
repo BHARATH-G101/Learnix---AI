@@ -1,15 +1,17 @@
 """AI assistant (RAG chat) endpoints."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.serializers import iso
 from app.core.database import get_db
 from app.core.deps import get_current_user
-from app.db.models import Conversation, Message, User
-from app.engines.rag.assistant import answer
+from app.core.config import get_settings
+from app.db.models import ChatAttachment, Conversation, Message, User
+from app.engines.acquisition.extractors import ExtractionError, detect_type, extract
+from app.engines.rag.assistant import answer, attachment_meta
 from app.schemas import ChatIn, FeedbackIn, RenameIn
 
 router = APIRouter(prefix="/api/chat", tags=["assistant"])
@@ -17,7 +19,8 @@ router = APIRouter(prefix="/api/chat", tags=["assistant"])
 
 def _msg(m: Message) -> dict:
     return {"id": m.id, "role": m.role, "content": m.content, "sources": m.sources or [], "mode": m.mode,
-            "feedback": m.feedback, "feedback_comment": m.feedback_comment, "created_at": iso(m.created_at)}
+            "feedback": m.feedback, "feedback_comment": m.feedback_comment, "attachments": m.attachments or [],
+            "created_at": iso(m.created_at)}
 
 
 def _conv(c: Conversation, db: Session) -> dict:
@@ -79,7 +82,7 @@ def send_message(body: ChatIn, user: User = Depends(get_current_user), db: Sessi
         db.add(conv)
         db.commit()
         db.refresh(conv)
-    msg = answer(db, conv, body.message.strip(), category=body.category)
+    msg = answer(db, conv, body.message.strip(), category=body.category, attachment_ids=body.attachment_ids)
     return {"conversation": _conv(conv, db), "message": _msg(msg)}
 
 
@@ -93,3 +96,39 @@ def feedback(message_id: int, body: FeedbackIn, user: User = Depends(get_current
     m.feedback_comment = body.comment
     db.commit()
     return _msg(m)
+
+
+MAX_ATTACH_CHARS = 400_000  # text kept per attached file
+
+
+@router.post("/attachments", status_code=201)
+async def upload_attachments(files: list[UploadFile] = File(...), user: User = Depends(get_current_user),
+                             db: Session = Depends(get_db)):
+    """Attach files to the next chat message (like ChatGPT/Claude). The text is read now and used to answer;
+    the file is not added to the knowledge base."""
+    s = get_settings()
+    if not files:
+        raise HTTPException(400, "No files were provided")
+    if len(files) > 5:
+        raise HTTPException(400, "Attach at most 5 files at a time")
+    accepted, rejected = [], []
+    for f in files:
+        name = (f.filename or "file").replace("\\", "/").split("/")[-1][:200] or "file"
+        try:
+            kind = detect_type(name)
+            data = await f.read(s.max_upload_mb * 1024 * 1024 + 1)
+            if len(data) > s.max_upload_mb * 1024 * 1024:
+                raise ExtractionError(f"File exceeds the {s.max_upload_mb} MB limit")
+            text = extract(kind, data, name).strip()
+            if not text:
+                raise ExtractionError("No readable text was found in this file")
+            a = ChatAttachment(user_id=user.id, filename=name, kind=kind, size_bytes=len(data), text=text[:MAX_ATTACH_CHARS])
+            db.add(a)
+            db.flush()
+            accepted.append(attachment_meta(a))
+        except ExtractionError as exc:
+            rejected.append({"filename": name, "error": str(exc)})
+        except Exception:  # unreadable/corrupt file
+            rejected.append({"filename": name, "error": "This file could not be read"})
+    db.commit()
+    return {"accepted": accepted, "rejected": rejected}
