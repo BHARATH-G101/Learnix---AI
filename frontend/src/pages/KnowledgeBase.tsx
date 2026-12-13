@@ -88,7 +88,7 @@ export default function KnowledgeBase() {
       <PageHeader icon={BookOpen} title="Knowledge Base" description="Everything Learnix AI has learned - browse, search by keyword or meaning, categorise and edit."
                   actions={<Tabs value={mode} onChange={setMode} tabs={[{ id: "browse", label: "Browse & keyword", icon: Filter }, { id: "semantic", label: "Semantic search", icon: Sparkles }]} />} />
 
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] [&>*]:min-w-0">
         <Card title="Categories" className="h-fit">
           <div className="space-y-1">
             <button onClick={() => setCategory("")} className={clsx("flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition", !category ? "bg-brand-500/10 font-semibold text-brand-600 dark:text-brand-400" : "hover:bg-slate-100 dark:hover:bg-white/5")}>

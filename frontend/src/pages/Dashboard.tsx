@@ -45,7 +45,7 @@ export default function Dashboard() {
                   </>} />
       {error && <div className="mb-4"><ErrorBox message={error} onRetry={() => void reload()} /></div>}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 [&>*]:min-w-0">
         {loading && !t ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[118px]" />) : t && <>
           <StatCard label="Knowledge entries" value={compact(t.knowledge_entries)} icon={BookOpen} tone="blue" hint={`${t.documents_total} sources`} />
           <StatCard label="Documents processed" value={compact(t.documents_processed)} icon={FileCheck2} tone="cyan" delay={0.04} hint="PDF, DOCX, TXT, CSV, JSON, text" />

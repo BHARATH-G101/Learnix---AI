@@ -120,7 +120,7 @@ export default function MachineLearning() {
     <div>
       <PageHeader icon={BrainCircuit} title="Machine Learning" description="Upload datasets, train classification, regression, clustering and anomaly-detection models, and evaluate them on held-out data." />
 
-      <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[320px_minmax(0,1fr)] [&>*]:min-w-0">
         <Card icon={Database} title="Datasets" action={can("analyst") && (
           <><Button variant="secondary" className="!py-1.5 text-xs" loading={busy === "upload"} icon={UploadCloud} onClick={() => fileRef.current?.click()}>Upload</Button>
             <input ref={fileRef} type="file" accept=".csv,.json" className="hidden" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} /></>)}>

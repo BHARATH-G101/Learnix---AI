@@ -179,7 +179,7 @@ function PredictPanel({ models, loading, onRun, onDetail }:
   return (
     <Card icon={Sparkles} title="Score new data" subtitle="Uses the exact preprocessing pipeline fitted during training"
           action={model && <button className="btn-ghost !py-1.5 text-xs" onClick={() => onDetail(model)}>View evaluation</button>}>
-      <div className="grid gap-4 md:grid-cols-[1fr_auto]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_auto] [&>*]:min-w-0">
         <ModelPicker models={models} value={id} onChange={setId} />
         <div className="flex items-end"><Tabs value={input} onChange={setInput} tabs={[{ id: "file", label: "Upload file", icon: FileSpreadsheet }, { id: "manual", label: "Single record" }]} /></div>
       </div>
@@ -252,7 +252,7 @@ function ForecastPanel({ models, datasets, canTrain, onTrained, onRun, onDetail 
   };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[360px_minmax(0,1fr)] [&>*]:min-w-0">
       <Card icon={CalendarClock} title="Train a forecaster" subtitle="Trend + seasonality regression, validated on the most recent periods">
         {!canTrain ? <p className="muted text-sm">Analyst role required to train models.</p> : !timeDatasets.length ? (
           <EmptyState icon={CalendarClock} title="No time-series dataset" description="Upload a dataset with a date column (e.g. samples/datasets/monthly_sales.csv) on the Machine Learning page." />

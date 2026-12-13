@@ -51,7 +51,15 @@
 .prose-chat code { font-family: theme("fontFamily.mono"); font-size: .85em; padding: .1em .35em; border-radius: 6px; background: rgba(195,166,75,.18); }
 .prose-chat pre { padding: .8em 1em; border-radius: 14px; background: #1F1606; color: #F6ECD0; overflow-x: auto; margin: .4em 0 .8em; }
 .prose-chat pre code { background: none; padding: 0; }
-.prose-chat h1, .prose-chat h2, .prose-chat h3 { font-weight: 700; margin: .6em 0 .3em; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { font-weight: 700; font-size: 1.02em; margin: .9em 0 .35em; }
+.prose-chat h4 { font-weight: 650; margin: .7em 0 .25em; }
+.prose-chat > h3:first-child, .prose-chat > h4:first-child { margin-top: 0; }
+.prose-chat blockquote { margin: .4em 0 .7em; padding: .35em .8em; border-left: 3px solid rgba(195,166,75,.6); border-radius: 0 10px 10px 0; background: rgba(195,166,75,.08); }
+.prose-chat .chat-table { margin: .4em 0 .8em; overflow-x: auto; border-radius: 12px; border: 1px solid rgba(195,166,75,.25); }
+.prose-chat table { width: 100%; border-collapse: collapse; font-size: .92em; }
+.prose-chat th, .prose-chat td { padding: .45em .7em; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(195,166,75,.18); }
+.prose-chat th { font-weight: 650; background: rgba(195,166,75,.1); white-space: nowrap; }
+.prose-chat tr:last-child td { border-bottom: 0; }
 .prose-chat a { color: #B8860B; text-decoration: underline; }
 .dark .prose-chat a { color: #F1D27A; }
 .prose-chat > :last-child { margin-bottom: 0; }

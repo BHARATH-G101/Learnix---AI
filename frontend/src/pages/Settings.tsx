@@ -51,7 +51,7 @@ function AccountTab() {
   };
   return (
     // Profile on the left; Appearance with Install directly below it on the right, together matching Profile's height.
-    <div className="grid items-stretch gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 [&>*]:min-w-0">
       <Card icon={UserIcon} title="Profile" className="flex h-full flex-col">
         <form onSubmit={saveProfile} className="flex flex-1 flex-col gap-4">
           <Field label="Email" hint={can("admin") ? "Change sign-in emails and passwords under Settings → Users." : "Only an administrator can change your email or password."}>
@@ -114,7 +114,7 @@ function SystemTab() {
   };
   const h = status.data;
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
       <Card icon={Server} title="System status" subtitle={h ? `v${h.version} · Python ${h.python} · up ${Math.round(h.uptime_seconds / 60)} min` : undefined}
             action={<button className="btn-ghost !p-2" onClick={() => void status.reload()} aria-label="Refresh"><RefreshCw className="h-4 w-4" /></button>}>
         {status.error ? <ErrorBox message={status.error} /> : h ? <HealthPanel h={h} /> : <Spinner />}

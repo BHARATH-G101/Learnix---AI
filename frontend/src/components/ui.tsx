@@ -47,7 +47,8 @@ export function PageHeader({ title, description, actions, icon: Icon }:
           {description && <p className="muted mt-0.5 text-sm">{description}</p>}
         </div>
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {/* phones: one row of equal-width buttons; wider screens: natural width */}
+      {actions && <div className="grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:flex-wrap [&>a]:justify-center [&>a]:whitespace-nowrap [&>button]:justify-center [&>button]:whitespace-nowrap max-sm:[&>a]:px-3 max-sm:[&>a]:text-[13px] max-sm:[&>button]:px-3 max-sm:[&>button]:text-[13px]">{actions}</div>}
     </div>
   );
 }
@@ -188,10 +189,12 @@ export function Tabs<T extends string>({ tabs, value, onChange, segmented }:
     <div role="tablist"
          className={clsx("glass gap-1 rounded-full p-1",
            // segmented: one even row, full width on phones, compact pill on wider screens
-           segmented ? "grid w-full auto-cols-fr grid-flow-col sm:inline-grid sm:w-auto" : "inline-flex flex-wrap")}>
+           segmented ? "grid w-full auto-cols-fr grid-flow-col sm:inline-grid sm:w-auto"
+             // one line; swipe sideways on narrow screens instead of wrapping into uneven rows
+             : "flex w-max max-w-full overflow-x-auto overscroll-x-contain")}>
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-                className={clsx("relative flex items-center justify-center gap-1.5 rounded-full py-1.5 text-sm font-medium tabular-nums transition",
+                className={clsx("relative flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full py-1.5 text-sm font-medium tabular-nums transition",
                   segmented ? "px-4 sm:min-w-[52px] sm:px-3" : "px-3.5",
                   value === t.id ? "text-slate-900 dark:text-white" : "muted hover:text-slate-800 dark:hover:text-white")}>
           {value === t.id && <motion.span layoutId={`tab-${tabs.map((x) => x.id).join()}`}

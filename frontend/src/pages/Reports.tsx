@@ -32,7 +32,7 @@ export default function Reports() {
   return (
     <div>
       <PageHeader icon={FileDown} title="Reports" description="Generate PDF and CSV reports from live data. Every figure is computed from what is stored in the system at download time." />
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
         <ReportCard icon={BookOpen} title="Knowledge base" text="All documents with status, category, word and chunk counts, plus category distribution.">
           {actions("kb", "/reports/knowledge")}
         </ReportCard>

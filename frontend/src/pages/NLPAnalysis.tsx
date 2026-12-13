@@ -75,10 +75,10 @@ export default function NLPAnalysis() {
   return (
     <div>
       <PageHeader icon={Sparkles} title="NLP Analysis" description="Tokenization, preprocessing, named entities, keywords, topic classification, sentiment, similarity and summarization." />
-      <div className="grid gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
-          <Card title="Input text" action={<button className="btn-ghost !py-1.5 text-xs" onClick={() => setText(SAMPLE)}><Wand2 className="h-3.5 w-3.5" /> Load sample</button>}>
-            <textarea className="input min-h-[180px]" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste any text - an article, a report, customer feedback..." aria-label="Text to analyse" />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3 [&>*]:min-w-0">
+          {/* One grid: cards in the same row share a height on wide screens; phones keep Input -> Results -> Similarity -> Recent */}
+          <Card className="flex flex-col xl:col-span-2 xl:row-start-1" title="Input text" action={<button className="btn-ghost !py-1.5 text-xs" onClick={() => setText(SAMPLE)}><Wand2 className="h-3.5 w-3.5" /> Load sample</button>}>
+            <textarea className="input min-h-[180px] flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste any text - an article, a report, customer feedback..." aria-label="Text to analyse" />
             <div className="mt-3 flex items-center justify-between">
               <span className="muted text-xs">{text.trim().split(/\s+/).filter(Boolean).length} words · {text.length} characters</span>
               <Button loading={busy} icon={Play} onClick={() => void run()}>Analyse text</Button>
@@ -86,7 +86,7 @@ export default function NLPAnalysis() {
           </Card>
 
           {result ? (
-            <Card title="Analysis results" subtitle={`Processed in ${result.elapsed_ms ?? "-"} ms`}
+            <Card className="xl:col-span-2 xl:row-start-2" title="Analysis results" subtitle={`Processed in ${result.elapsed_ms ?? "-"} ms`}
                   action={<Tabs value={tab} onChange={setTab} tabs={[{ id: "overview", label: "Overview" }, { id: "entities", label: "Entities" }, { id: "keywords", label: "Keywords" }, { id: "summary", label: "Summary" }, { id: "tokens", label: "Tokens" }]} />}>
               <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 {tab === "overview" && st && (
@@ -170,12 +170,10 @@ export default function NLPAnalysis() {
               </motion.div>
             </Card>
           ) : (
-            <Card><EmptyState icon={Sparkles} title="Run an analysis" description="Results include entities, keywords, topic, sentiment, readability and an automatic summary." /></Card>
+            <Card className="xl:col-span-2 xl:row-start-2"><EmptyState icon={Sparkles} title="Run an analysis" description="Results include entities, keywords, topic, sentiment, readability and an automatic summary." /></Card>
           )}
-        </div>
 
-        <div className="space-y-6">
-          <Card icon={GitCompareArrows} title="Semantic similarity" subtitle="Compare two texts">
+          <Card className="xl:col-start-3 xl:row-start-1" icon={GitCompareArrows} title="Semantic similarity" subtitle="Compare two texts">
             <div className="space-y-3">
               <textarea className="input min-h-[80px]" placeholder="Text A" value={a} onChange={(e) => setA(e.target.value)} aria-label="Text A" />
               <textarea className="input min-h-[80px]" placeholder="Text B" value={b} onChange={(e) => setB(e.target.value)} aria-label="Text B" />
@@ -190,7 +188,7 @@ export default function NLPAnalysis() {
               )}
             </div>
           </Card>
-          <Card icon={History} title="Recent analyses">
+          <Card className="xl:col-start-3 xl:row-start-2" icon={History} title="Recent analyses">
             {history.data?.length ? (
               <div className="divide-y divide-slate-100 dark:divide-white/5">
                 {history.data.map((h) => (
@@ -202,7 +200,6 @@ export default function NLPAnalysis() {
               </div>
             ) : <p className="muted text-sm">No saved analyses yet.</p>}
           </Card>
-        </div>
       </div>
     </div>
   );

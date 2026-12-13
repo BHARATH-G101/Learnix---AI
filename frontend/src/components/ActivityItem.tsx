@@ -42,7 +42,7 @@ export function HealthPanel({ h }: { h: Health }) {
     { label: "Vector search", value: h.database.vector_search, ok: true },
     { label: "Embeddings", value: `${h.embeddings.name} (${h.embeddings.dimension}d)`, ok: true,
       note: h.embeddings.semantic ? "Neural semantic embeddings" : "Lexical hashing embeddings - install sentence-transformers for semantic search" },
-    { label: "Answer engine", value: h.llm.generative ? `${h.llm.active}: ${h.llm.model}` : "Extractive QA (no LLM configured)", ok: h.llm.generative ? true : null,
+    { label: "Answer engine", value: h.llm.generative ? `${h.llm.active[0].toUpperCase()}${h.llm.active.slice(1)} · ${h.llm.model.split("/").pop()}` : "Built-in (no AI keys)", ok: h.llm.generative ? true : null,
       note: h.llm.generative ? undefined : "Add GROQ_API_KEYS or GEMINI_API_KEYS in .env for generative answers" },
     { label: "NER engine", value: h.ner_engine, ok: true },
     { label: "Processing queue", value: `${h.queue.processing} document(s)`, ok: true },
@@ -52,15 +52,13 @@ export function HealthPanel({ h }: { h: Health }) {
   return (
     <div className="divide-y divide-slate-100 dark:divide-white/5">
       {rows.map((r) => (
-        <div key={r.label} className="flex items-start justify-between gap-3 py-2.5">
-          <div className="flex items-start gap-2.5">
-            <span className={clsx("mt-1.5 h-2 w-2 shrink-0 rounded-full", r.ok === true ? "bg-emerald-500" : r.ok === false ? "bg-rose-500" : "bg-amber-500")} />
-            <div>
-              <p className="text-sm">{r.label}</p>
-              {r.note && <p className="muted text-[11px]">{r.note}</p>}
-            </div>
+        <div key={r.label} className="py-2.5">
+          <div className="flex items-center gap-2.5">
+            <span className={clsx("h-2 w-2 shrink-0 rounded-full", r.ok === true ? "bg-emerald-500" : r.ok === false ? "bg-rose-500" : "bg-amber-500")} />
+            <p className="shrink-0 text-sm">{r.label}</p>
+            <p className="muted ml-auto min-w-0 truncate text-right text-xs font-medium" title={r.value}>{r.value}</p>
           </div>
-          <p className="muted max-w-[55%] text-right text-xs font-medium">{r.value}</p>
+          {r.note && <p className="muted mt-0.5 pl-[18px] text-[11px] leading-snug">{r.note}</p>}
         </div>
       ))}
     </div>

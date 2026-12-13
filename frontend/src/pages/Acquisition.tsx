@@ -106,7 +106,7 @@ export default function Acquisition() {
         </div>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5 [&>*]:min-w-0">
         <Card className="xl:col-span-2" title="Add knowledge"
               action={<Tabs value={tab} onChange={setTab} tabs={[{ id: "files", label: "Files", icon: FileUp }, { id: "text", label: "Text", icon: Type }]} />}>
           {!can("analyst") ? (

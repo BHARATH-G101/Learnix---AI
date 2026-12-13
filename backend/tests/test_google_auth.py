@@ -24,7 +24,9 @@ def google(monkeypatch):
     return issue
 
 
-def test_providers_reports_google_off_by_default(client):
+def test_providers_reports_google_off_by_default(client, monkeypatch):
+    # Off when no Client ID is configured (independent of the developer's own .env).
+    monkeypatch.setattr(auth_routes, "google_client_id", lambda: None)
     assert client.get("/api/auth/providers").json()["google_client_id"] is None
     r = client.post("/api/auth/google", json={"credential": "x" * 40})
     assert r.status_code == 503
