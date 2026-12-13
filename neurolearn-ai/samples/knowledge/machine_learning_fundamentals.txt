@@ -1,0 +1,13 @@
+Machine Learning Fundamentals
+
+Machine learning is a branch of artificial intelligence in which computer systems learn patterns from data instead of following explicitly programmed rules. A machine learning model is trained on historical examples and then used to make predictions about new, unseen data.
+
+Supervised learning uses labelled examples. In classification the target is a category, for example predicting whether a customer will churn or whether an email is spam. In regression the target is a continuous number, such as a house price or next month's sales. Common supervised algorithms include logistic regression, decision trees, random forests, gradient boosting and support vector machines.
+
+Unsupervised learning finds structure in data without labels. Clustering algorithms such as K-Means group similar records together, which is useful for customer segmentation. Anomaly detection methods such as Isolation Forest identify unusual records that may indicate fraud, equipment faults or data quality problems.
+
+Model evaluation must always use data that the model did not see during training. A typical approach is to hold out 20 percent of the data as a test set, or to use k-fold cross-validation. For classification, accuracy measures the share of correct predictions, precision measures how many predicted positives are truly positive, recall measures how many actual positives were found, and the F1-score is the harmonic mean of precision and recall. For regression, the mean absolute error (MAE), the root mean squared error (RMSE) and the coefficient of determination (R squared) are widely used.
+
+Overfitting happens when a model memorises the training data and performs poorly on new data. Regularisation, simpler models, more training data and cross-validation all help to reduce overfitting. It is good practice to compare every model against a simple baseline, such as always predicting the most common class or the average value.
+
+Natural Language Processing (NLP) applies machine learning to human language. Typical NLP tasks include tokenization, named entity recognition, keyword extraction, sentiment analysis, text classification and summarization. Modern systems represent text as embeddings: dense numeric vectors in which texts with similar meaning are close to each other. Retrieval-Augmented Generation (RAG) combines a search over such embeddings with a language model, so that answers are grounded in a trusted knowledge base and can cite their sources.

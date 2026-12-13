@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Offline - Learnix AI</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: linear-gradient(135deg,#F9F5E8,#F5EED7 55%,#F8F3E3); color: #41381B;
+           font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, system-ui, sans-serif; }
+    .card { max-width: 420px; padding: 40px; border-radius: 26px; text-align: center;
+            background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 12px 32px rgba(195,166,75,.16); }
+    h1 { font-size: 22px; margin: 18px 0 8px; }
+    p { color: #8B805F; line-height: 1.5; }
+    button { margin-top: 16px; padding: 10px 22px; border: 0; border-radius: 99px; color: #1F1606; cursor: pointer;
+             background: linear-gradient(135deg, #FBEAB0, #ECCB62); box-shadow: 0 6px 16px rgba(236,203,98,.5); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="/favicon.svg" width="56" height="56" alt="" />
+    <h1>You're offline</h1>
+    <p>Learnix AI needs a connection to its server to search knowledge, chat and train models. Your data is safe - reconnect and try again.</p>
+    <button onclick="location.reload()">Retry</button>
+  </div>
+</body>
+</html>

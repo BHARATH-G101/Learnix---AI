@@ -1,0 +1,127 @@
+"""Database engine, session factory and the portable embedding column type."""
+from __future__ import annotations
+
+from collections.abc import Generator
+
+import numpy as np
+from sqlalchemy import LargeBinary, create_engine, event, text
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.types import TypeDecorator, UserDefinedType
+
+from app.core.config import get_settings
+
+settings = get_settings()
+
+_connect_args = {"check_same_thread": False} if settings.is_sqlite else {}
+engine = create_engine(settings.database_url, connect_args=_connect_args, pool_pre_ping=True)
+
+if settings.is_sqlite:
+
+    @event.listens_for(engine, "connect")
+    def _sqlite_pragmas(dbapi_conn, _):  # pragma: no cover - trivial
+        cur = dbapi_conn.cursor()
+        cur.execute("PRAGMA foreign_keys=ON")
+        cur.execute("PRAGMA journal_mode=WAL")
+        cur.close()
+
+
+SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class _PgVector(UserDefinedType):
+    """pgvector `vector` type without fixed dimension (dimension depends on embedder)."""
+
+    cache_ok = True
+
+    def get_col_spec(self, **kw):
+        return "vector"
+
+    def bind_processor(self, dialect):
+        def process(value):
+            if value is None:
+                return None
+            return "[" + ",".join(f"{float(x):.7g}" for x in value) + "]"
+
+        return process
+
+    def result_processor(self, dialect, coltype):
+        def process(value):
+            if value is None:
+                return None
+            if isinstance(value, str):
+                return np.array([float(x) for x in value.strip("[]").split(",") if x], dtype=np.float32)
+            return np.asarray(value, dtype=np.float32)
+
+        return process
+
+
+class EmbeddingType(TypeDecorator):
+    """Stores a float32 vector. pgvector `vector` on PostgreSQL, raw bytes elsewhere."""
+
+    impl = LargeBinary
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect):
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(_PgVector())
+        return dialect.type_descriptor(LargeBinary())
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        arr = np.asarray(value, dtype=np.float32)
+        if dialect.name == "postgresql":
+            return arr.tolist()
+        return arr.tobytes()
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        if dialect.name == "postgresql":
+            return np.asarray(value, dtype=np.float32)
+        return np.frombuffer(value, dtype=np.float32)
+
+
+def get_db() -> Generator[Session, None, None]:
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def init_db() -> None:
+    """Create extensions (PostgreSQL) and all tables."""
+    from app.db import models  # noqa: F401  (register models)
+
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+    Base.metadata.create_all(bind=engine)
+    _add_missing_columns()
+
+
+def _add_missing_columns() -> None:
+    """Tiny in-place migration for databases created before a column existed (create_all never alters tables)."""
+    from sqlalchemy import inspect
+
+    cols = {c["name"] for c in inspect(engine).get_columns("users")}
+    with engine.begin() as conn:
+        if "google_sub" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN google_sub VARCHAR(64)"))
+        if "sessions_valid_after" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN sessions_valid_after TIMESTAMP"))
+        conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_google_sub ON users (google_sub)"))
+
+
+def check_db() -> bool:
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return True
+    except Exception:
+        return False

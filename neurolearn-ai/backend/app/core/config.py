@@ -1,0 +1,93 @@
+"""Application configuration loaded from environment variables / .env file."""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(str(BACKEND_DIR.parent / ".env"), str(BACKEND_DIR / ".env")),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_name: str = "Learnix AI"
+    environment: str = "development"  # development | production | test
+
+    # Security
+    secret_key: str = Field(default="change-me-in-production-please-use-a-long-random-string")
+    access_token_expire_minutes: int = 720
+    jwt_algorithm: str = "HS256"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    # Rate limiting (requests per window, per client)
+    rate_limit_auth_per_minute: int = 10
+    rate_limit_api_per_minute: int = 240
+
+    # Database. SQLite by default (zero setup). For PostgreSQL + pgvector:
+    #   postgresql+psycopg://user:pass@host:5432/learnix
+    database_url: str = f"sqlite:///{(BACKEND_DIR / 'data' / 'learnix.db').as_posix()}"
+
+    # Storage
+    data_dir: Path = BACKEND_DIR / "data"
+    max_upload_mb: int = 25
+
+    # Embeddings: auto | sentence-transformers | hashing
+    embedding_backend: str = "auto"
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    hashing_dim: int = 1024
+
+    # Chunking
+    chunk_size_words: int = 180
+    chunk_overlap_words: int = 40
+    near_duplicate_threshold: float = 0.97
+
+    # LLM: auto | anthropic | ollama | extractive
+    llm_provider: str = "auto"
+    anthropic_api_key: str | None = None
+    anthropic_model: str = "claude-opus-5-5"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.1"
+    rag_top_k: int = 5
+
+    # Google Sign-In (optional). OAuth "Web application" client ID from Google Cloud Console.
+    # Not a secret: it is sent to the browser so it can show the Google button.
+    google_client_id: str | None = None
+    rag_min_score: float = 0.15
+
+    # Frontend build directory to serve in production (optional)
+    frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
+
+    @property
+    def upload_dir(self) -> Path:
+        return self.data_dir / "uploads"
+
+    @property
+    def model_dir(self) -> Path:
+        return self.data_dir / "models"
+
+    @property
+    def dataset_dir(self) -> Path:
+        return self.data_dir / "datasets"
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.database_url.startswith("sqlite")
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    s = Settings()
+    for d in (s.data_dir, s.upload_dir, s.model_dir, s.dataset_dir):
+        d.mkdir(parents=True, exist_ok=True)
+    return s

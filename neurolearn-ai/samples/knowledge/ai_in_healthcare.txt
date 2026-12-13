@@ -1,0 +1,7 @@
+Artificial Intelligence in Healthcare
+
+Hospitals and clinics increasingly use artificial intelligence to support diagnosis, treatment planning and administration. Medical imaging is one of the most mature areas: deep learning models can highlight possible tumours in mammograms, detect diabetic retinopathy in retinal photographs, and flag fractures in X-ray images for faster review by radiologists.
+
+Predictive models trained on electronic health records can estimate a patient's risk of readmission, sepsis or deterioration, allowing clinical teams to intervene earlier. Natural language processing extracts diagnoses, medications and symptoms from free-text clinical notes, reducing the documentation burden on doctors and nurses.
+
+Despite these benefits, healthcare AI raises important concerns. Models may perform worse for groups that were under-represented in the training data, so fairness must be evaluated across age, sex and ethnicity. Patient data is highly sensitive and must be protected under regulations such as HIPAA in the United States and GDPR in the European Union. Clinical AI tools should be validated prospectively, explained clearly to clinicians, and used to support rather than replace professional medical judgement.

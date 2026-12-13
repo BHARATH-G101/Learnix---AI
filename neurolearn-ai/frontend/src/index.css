@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Learnix look (V 6): cream background, frosted white glass, gold accents; pure black in dark mode. */
+@layer base {
+  html { -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-slate-100 bg-mesh bg-fixed text-slate-800 font-sans dark:bg-black dark:bg-none dark:text-navy-50; }
+  ::selection { @apply bg-brand-400/50; }
+  /* Scrolling works everywhere, but scrollbars are never drawn (web and Android). */
+  html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; background: transparent; }
+  html { overscroll-behavior-y: none; }
+  :focus-visible { outline: 2px solid #E2BD55; outline-offset: 2px; }
+  h1, h2, h3 { letter-spacing: -.01em; }
+}
+
+@layer components {
+  .glass { @apply border border-white/80 bg-white/55 shadow-card backdrop-blur-xl
+           dark:border-white/10 dark:bg-[rgba(16,16,16,.78)] dark:shadow-[0_12px_32px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.07)]; }
+  .card { @apply glass rounded-glass; }
+  .card-pad { @apply p-5 sm:p-6; }
+  .input { @apply w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm text-slate-800 outline-none transition
+           placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20
+           dark:border-white/10 dark:bg-white/[.07] dark:text-navy-50 dark:placeholder:text-navy-400; }
+  .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-navy-400; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition active:scale-[.97]
+         disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30; }
+  .btn-primary { @apply btn bg-brand-gradient text-ink shadow-glow hover:brightness-105; }
+  .btn-secondary { @apply btn border border-white/80 bg-white/70 text-slate-700 shadow-soft hover:bg-white
+                   dark:border-white/10 dark:bg-white/[.08] dark:text-navy-100 dark:shadow-none dark:hover:bg-white/[.14]; }
+  .btn-ghost { @apply btn text-slate-600 hover:bg-white/60 dark:text-navy-200 dark:hover:bg-white/[.08]; }
+  .btn-danger { @apply btn bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-400; }
+  /* Round icon button (V 6 .ib) */
+  .icon-btn { @apply grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-white/80 text-slate-800 shadow-soft transition active:scale-90
+              hover:bg-white dark:bg-white/[.12] dark:text-navy-50 dark:shadow-none dark:hover:bg-white/[.18]; }
+  /* Gold icon tile (V 6 .sq) */
+  .gold-tile { @apply grid shrink-0 place-items-center rounded-[13px] bg-brand-gradient text-ink shadow-glow; }
+  .muted { @apply text-slate-500 dark:text-navy-400; }
+  .gradient-text { @apply bg-gradient-to-r from-brand-600 via-brand-500 to-brand-600 bg-clip-text text-transparent dark:from-brand-500 dark:via-brand-300 dark:to-brand-400; }
+  .table-head { @apply px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-navy-400; }
+  .table-cell { @apply px-4 py-3 text-sm; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+}
+
+.prose-chat p { margin: 0 0 .6em; }
+.prose-chat ul, .prose-chat ol { margin: .2em 0 .6em 1.2em; }
+.prose-chat ul { list-style: disc; }
+.prose-chat ol { list-style: decimal; }
+.prose-chat li { margin: .2em 0; }
+.prose-chat code { font-family: theme("fontFamily.mono"); font-size: .85em; padding: .1em .35em; border-radius: 6px; background: rgba(195,166,75,.18); }
+.prose-chat pre { padding: .8em 1em; border-radius: 14px; background: #1F1606; color: #F6ECD0; overflow-x: auto; margin: .4em 0 .8em; }
+.prose-chat pre code { background: none; padding: 0; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { font-weight: 700; margin: .6em 0 .3em; }
+.prose-chat a { color: #B8860B; text-decoration: underline; }
+.dark .prose-chat a { color: #F1D27A; }
+.prose-chat > :last-child { margin-bottom: 0; }

@@ -1,0 +1,17 @@
+Learnix Demo Corp - Information Security Policy (sample document)
+
+1. Purpose. This policy describes how employees must protect company information, devices and accounts. It applies to all employees, contractors and interns.
+
+2. Passwords and authentication. Passwords must be at least 12 characters long and must not be reused across services. Multi-factor authentication (MFA) is mandatory for email, the VPN and all cloud administration consoles. Passwords must never be shared, written down or sent by email or chat.
+
+3. Devices. Company laptops must use full-disk encryption and automatic screen lock after 5 minutes of inactivity. Operating system and browser security updates must be installed within 7 days of release. Lost or stolen devices must be reported to the IT help desk within 24 hours.
+
+4. Data classification. Information is classified as Public, Internal, Confidential or Restricted. Confidential and Restricted data, including customer personal data and financial records, may only be stored in approved systems and must never be copied to personal storage or unapproved AI tools.
+
+5. Phishing and incident reporting. Employees should treat unexpected attachments and links with caution. Suspected phishing emails must be reported using the "Report Phishing" button. Security incidents must be reported to the security team at once; employees will never be penalised for reporting a genuine mistake.
+
+6. Remote work. When working remotely, employees must connect through the company VPN, avoid public computers, and keep screens out of view of others in public places.
+
+7. Software installation. Only software from the approved catalogue may be installed. Requests for new software are submitted to the IT help desk and approved by the security team, usually within 3 working days.
+
+8. Compliance. Violations of this policy may lead to disciplinary action. The policy is reviewed every 12 months by the Chief Information Security Officer.

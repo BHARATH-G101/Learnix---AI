@@ -1,0 +1,7 @@
+# Optional: neural semantic embeddings with Sentence Transformers (PyTorch).
+# Install after requirements.txt:
+#   pip install -r requirements-ml.txt
+# CPU-only PyTorch wheel (smaller download):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.3
+sentence-transformers>=3.0

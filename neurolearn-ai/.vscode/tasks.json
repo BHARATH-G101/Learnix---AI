@@ -1,0 +1,144 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backend: install",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "windows": {
+        "command": "if (-not (Test-Path .venv)) { python -m venv .venv }; .\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt"
+      },
+      "linux": {
+        "command": "[ -d .venv ] || python3 -m venv .venv; .venv/bin/pip install -r requirements.txt"
+      },
+      "osx": {
+        "command": "[ -d .venv ] || python3 -m venv .venv; .venv/bin/pip install -r requirements.txt"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: install",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "command": "npm install",
+      "problemMatcher": []
+    },
+    {
+      "label": "Install all",
+      "dependsOn": [
+        "Backend: install",
+        "Frontend: install"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: run (port 8000)",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "windows": {
+        "command": ".\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --port 8000"
+      },
+      "linux": {
+        "command": ".venv/bin/python -m uvicorn app.main:app --reload --port 8000"
+      },
+      "osx": {
+        "command": ".venv/bin/python -m uvicorn app.main:app --reload --port 8000"
+      },
+      "isBackground": true,
+      "presentation": {
+        "group": "learnix",
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^x^"
+        },
+        "background": {
+          "activesBegin": true,
+          "beginsPattern": "Will watch for changes|Started reloader",
+          "endsPattern": "Application startup complete"
+        }
+      },
+      "runOptions": {
+        "instanceLimit": 1
+      }
+    },
+    {
+      "label": "Frontend: run (port 5173)",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "command": "npm run dev",
+      "isBackground": true,
+      "presentation": {
+        "group": "learnix",
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^x^"
+        },
+        "background": {
+          "activesBegin": true,
+          "beginsPattern": "VITE",
+          "endsPattern": "Local:"
+        }
+      },
+      "runOptions": {
+        "instanceLimit": 1
+      }
+    },
+    {
+      "label": "Run Learnix AI (dev)",
+      "dependsOn": [
+        "Backend: run (port 8000)",
+        "Frontend: run (port 5173)"
+      ],
+      "dependsOrder": "parallel",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: tests",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "windows": {
+        "command": ".\\.venv\\Scripts\\python.exe -m pytest"
+      },
+      "linux": {
+        "command": ".venv/bin/python -m pytest"
+      },
+      "osx": {
+        "command": ".venv/bin/python -m pytest"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: production build",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "command": "npm run build",
+      "problemMatcher": [
+        "$tsc"
+      ]
+    }
+  ]
+}

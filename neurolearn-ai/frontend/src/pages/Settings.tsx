@@ -1,0 +1,303 @@
+import clsx from "clsx";
+import { Download, KeyRound, Monitor, Moon, RefreshCw, ScrollText, Server, Settings as SettingsIcon, Shield, Sun, Trash2, User as UserIcon, Users } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { HealthPanel } from "../components/ActivityItem";
+import { Badge, Button, Card, ErrorBox, Field, Modal, PageHeader, PasswordInput, Spinner, Tabs } from "../components/ui";
+import { api, qs } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { formatDate, timeAgo } from "../lib/format";
+import { useAsync } from "../lib/hooks";
+import { useInstallPrompt } from "../lib/pwa";
+import { useTheme } from "../lib/theme";
+import { errMsg, useToast } from "../lib/toast";
+import type { Health, Role, User } from "../lib/types";
+import { Select } from "../components/Select";
+
+type Tab = "account" | "system" | "users" | "audit";
+
+export default function Settings() {
+  const { can } = useAuth();
+  const [tab, setTab] = useState<Tab>("account");
+  const tabs: { id: Tab; label: string; icon: typeof UserIcon }[] = [
+    { id: "account", label: "Account", icon: UserIcon },
+    { id: "system", label: "System", icon: Server },
+    ...(can("admin") ? [{ id: "users" as Tab, label: "Users", icon: Users }, { id: "audit" as Tab, label: "Audit log", icon: ScrollText }] : []),
+  ];
+  return (
+    <div>
+      <PageHeader icon={SettingsIcon} title="Settings" description="Manage your account, appearance, AI configuration and administration." />
+      <div className="mb-6"><Tabs tabs={tabs} value={tab} onChange={setTab} /></div>
+      {tab === "account" && <AccountTab />}
+      {tab === "system" && <SystemTab />}
+      {tab === "users" && <UsersTab />}
+      {tab === "audit" && <AuditTab />}
+    </div>
+  );
+}
+
+function AccountTab() {
+  const { user, refresh, can } = useAuth();
+  const toast = useToast();
+  const { theme, setTheme } = useTheme();
+  const pwa = useInstallPrompt();
+  const [name, setName] = useState(user?.full_name ?? "");
+  const [busy, setBusy] = useState("");
+
+  const saveProfile = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy("profile");
+    try { await api.patch("/auth/me", { full_name: name }); await refresh(); toast.success("Profile updated"); }
+    catch (err) { toast.error("Update failed", errMsg(err)); } finally { setBusy(""); }
+  };
+  return (
+    // Profile on the left; Appearance with Install directly below it on the right, together matching Profile's height.
+    <div className="grid items-stretch gap-6 lg:grid-cols-2">
+      <Card icon={UserIcon} title="Profile" className="flex h-full flex-col">
+        <form onSubmit={saveProfile} className="flex flex-1 flex-col gap-4">
+          <Field label="Email" hint={can("admin") ? "Change sign-in emails and passwords under Settings → Users." : "Only an administrator can change your email or password."}>
+            <input className="input opacity-70" value={user?.email ?? ""} disabled /></Field>
+          <Field label="Full name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={120} required /></Field>
+          <div className="flex flex-wrap items-center gap-2 text-sm"><span className="muted">Role:</span><Badge tone="purple">{user?.role}</Badge>
+            <span className="muted text-xs">· member since {formatDate(user?.created_at)}</span></div>
+          <div className="mt-auto"><Button type="submit" loading={busy === "profile"}>Save profile</Button></div>
+        </form>
+      </Card>
+
+      <div className="flex flex-col gap-6">
+        <Card icon={Monitor} title="Appearance" subtitle="Choose how Learnix looks on this device" className="flex flex-1 flex-col">
+          <div className="grid flex-1 grid-cols-2 content-center gap-3">
+            {(["light", "dark"] as const).map((t) => (
+              <button key={t} onClick={() => setTheme(t)} aria-pressed={theme === t}
+                      className={clsx("flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition",
+                        theme === t ? "border-brand-500 bg-white/80 ring-4 ring-brand-500/15 dark:bg-white/[.08]" : "border-white/80 bg-white/40 hover:bg-white/70 dark:border-white/10 dark:bg-white/[.03] dark:hover:bg-white/[.07]")}>
+                <span className="gold-tile h-9 w-9 rounded-xl">{t === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}</span>
+                <span className="text-sm font-semibold capitalize">{t} mode</span>
+              </button>
+            ))}
+          </div>
+        </Card>
+
+        <Card icon={Download} title="Install app" subtitle="Progressive Web App" className="flex flex-1 flex-col">
+          <div className="flex flex-1 flex-col justify-center gap-3">
+            {pwa.installed ? (
+              <p className="text-sm"><Badge tone="green">installed</Badge> Learnix AI is running as an installed app.</p>
+            ) : pwa.available ? (
+              <div><Button icon={Download} onClick={() => void pwa.install()}>Install Learnix AI</Button></div>
+            ) : (
+              <p className="muted text-sm leading-relaxed">
+                Use the install icon in Chrome or Edge's address bar, Android's menu → <b>Install app</b>, or Safari's Share → <b>Add to Home Screen</b>.
+              </p>
+            )}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function SystemTab() {
+  const { can } = useAuth();
+  const toast = useToast();
+  const status = useAsync(() => api.get<Health>("/system/status"), []);
+  const [busy, setBusy] = useState(false);
+  const reindex = async () => {
+    if (!confirm("Re-compute embeddings for every knowledge entry with the current embedding model?")) return;
+    setBusy(true);
+    try { const r = await api.post<{ reindexed: number }>("/knowledge/reindex"); toast.success("Re-index complete", `${r.reindexed} entries re-embedded`); void status.reload(true); }
+    catch (e) { toast.error("Re-index failed", errMsg(e)); } finally { setBusy(false); }
+  };
+  const h = status.data;
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card icon={Server} title="System status" subtitle={h ? `v${h.version} · Python ${h.python} · up ${Math.round(h.uptime_seconds / 60)} min` : undefined}
+            action={<button className="btn-ghost !p-2" onClick={() => void status.reload()} aria-label="Refresh"><RefreshCw className="h-4 w-4" /></button>}>
+        {status.error ? <ErrorBox message={status.error} /> : h ? <HealthPanel h={h} /> : <Spinner />}
+      </Card>
+      <div className="space-y-6">
+        <Card icon={Shield} title="AI configuration" subtitle="Configured on the server via environment variables - never in the browser">
+          {h && (
+            <div className="space-y-3 text-sm">
+              <Row k="LLM provider setting" v={h.llm.configured} />
+              <Row k="Active answer engine" v={h.llm.generative ? `${h.llm.active} (${h.llm.model})` : "Built-in extractive QA"} />
+              <Row k="Anthropic API key" v={h.llm.anthropic_key_configured ? "configured on server" : "not set"} />
+              <Row k="Embedding model" v={`${h.embeddings.name} · ${h.embeddings.dimension} dims`} />
+              <Row k="Google sign-in" v={h.google_signin ? "on (GOOGLE_CLIENT_ID set)" : "off - set GOOGLE_CLIENT_ID to enable"} />
+              {h.embeddings.fallback_reason && <p className="rounded-lg bg-amber-500/10 p-2 text-xs text-amber-600 dark:text-amber-400">Embedding fallback: {h.embeddings.fallback_reason}</p>}
+            </div>
+          )}
+          <p className="muted mt-4 text-xs">
+            Set <code>LLM_PROVIDER</code>, <code>ANTHROPIC_API_KEY</code>, <code>GOOGLE_CLIENT_ID</code>, <code>OLLAMA_BASE_URL</code> / <code>OLLAMA_MODEL</code> and <code>EMBEDDING_BACKEND</code> in the server's <code>.env</code> file, then restart the API. See README for details.
+          </p>
+        </Card>
+        {can("admin") && (
+          <Card icon={RefreshCw} title="Re-index knowledge base" subtitle="Needed after changing the embedding model">
+            <Button variant="secondary" loading={busy} icon={RefreshCw} onClick={() => void reindex()}>Re-embed all entries</Button>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return <div className="flex justify-between gap-3"><span className="muted">{k}</span><span className="text-right font-medium">{v}</span></div>;
+}
+
+function UsersTab() {
+  const { user: me, refresh, logout } = useAuth();
+  const toast = useToast();
+  const users = useAsync(() => api.get<User[]>("/users"), []);
+  const update = async (u: User, patch: Partial<Pick<User, "role" | "is_active">>) => {
+    const self = u.id === me?.id;
+    if (self && patch.role && patch.role !== "admin" &&
+        !confirm(`Change your own role to ${patch.role}? You will lose access to admin settings (users, audit log) straight away.`)) return;
+    if (patch.is_active === false && !confirm(`Disable ${u.full_name}? They will not be able to sign in until re-enabled.`)) return;
+    try {
+      const saved = await api.patch<User>(`/users/${u.id}`, patch);
+      if ((patch.role && saved.role !== patch.role) || (patch.is_active !== undefined && saved.is_active !== patch.is_active)) {
+        toast.error("The server did not apply the change", "Restart the backend (only one copy should be running) and try again.");
+      } else toast.success("User updated");
+      if (self) await refresh();
+      void users.reload(true);
+    } catch (e) { toast.error("Update failed", errMsg(e)); void users.reload(true); }
+  };
+  const remove = async (u: User) => {
+    if (!confirm(`Delete the account ${u.email}?\n\nThis cannot be undone. Their private chats are deleted; knowledge, datasets and models they added are kept.`)) return;
+    try { await api.del(`/users/${u.id}`); toast.success("Account deleted", u.email); void users.reload(true); }
+    catch (e) { toast.error("Could not delete account", errMsg(e)); }
+  };
+  // Admin sets a user's sign-in email and/or password. No current password is needed.
+  const [editing, setEditing] = useState<User | null>(null);
+  const [form, setForm] = useState({ email: "", password: "", confirm: "" });
+  const [saving, setSaving] = useState(false);
+  const openEdit = (u: User) => { setEditing(u); setForm({ email: u.email, password: "", confirm: "" }); };
+  const saveCredentials = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    const patch: { email?: string; password?: string } = {};
+    const email = form.email.trim().toLowerCase();
+    if (email !== editing.email.toLowerCase()) patch.email = email;
+    if (form.password) {
+      if (form.password !== form.confirm) { toast.warning("Passwords do not match"); return; }
+      patch.password = form.password;
+    }
+    if (!patch.email && !patch.password) { toast.info("Nothing to change", "Enter a new email or a new password."); return; }
+    setSaving(true);
+    try {
+      const saved = await api.patch<User>(`/users/${editing.id}`, patch);
+      if (patch.email && saved.email !== patch.email) {
+        toast.error("The server did not apply the change", "Restart the backend (only one copy should be running) and try again.");
+        return;
+      }
+      const what = [patch.email && "email", patch.password && "password"].filter(Boolean).join(" and ");
+      if (editing.id === me?.id) {
+        // Changing your own sign-in details ends all your sessions, including this one.
+        toast.success(`Your sign-in ${what} changed`, "Please sign in again with your new details.");
+        setEditing(null);
+        await logout();
+        return;
+      }
+      toast.success(`Sign-in ${what} updated`, `${editing.full_name}'s other sessions were signed out; the new details work from their next sign-in.`);
+      setEditing(null);
+      void users.reload(true);
+    } catch (err) { toast.error("Could not update sign-in details", errMsg(err)); } finally { setSaving(false); }
+  };
+  return (
+    <Card icon={Users} title="Users & roles" subtitle="Admin: full access · Analyst: add knowledge, train models · Viewer: read, chat and predict. At least one active admin is always kept.">
+      {users.error && <ErrorBox message={users.error} />}
+      {!users.data ? <Spinner /> : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px]">
+            <thead><tr className="border-b border-slate-200 dark:border-white/5">{["User", "Role", "Status", "Last login", "Joined", ""].map((h, i) => <th key={i} className="table-head">{h}</th>)}</tr></thead>
+            <tbody>
+              {users.data.map((u) => (
+                <tr key={u.id} className="border-b border-slate-100 last:border-0 dark:border-white/[.03]">
+                  <td className="table-cell"><p className="font-semibold">{u.full_name}{u.id === me?.id && <span className="muted text-xs"> (you)</span>}</p><p className="muted flex items-center gap-1.5 text-xs">{u.email}{u.google_linked && <Badge tone="blue">Google</Badge>}</p></td>
+                  <td className="table-cell">
+                    <Select className="input !w-auto !py-1 text-xs" value={u.role} aria-label={`Role for ${u.email}`} onChange={(e) => void update(u, { role: e.target.value as Role })}>
+                      <option value="admin">admin</option><option value="analyst">analyst</option><option value="viewer">viewer</option>
+                    </Select>
+                  </td>
+                  <td className="table-cell">
+                    <button onClick={() => void update(u, { is_active: !u.is_active })} title={u.is_active ? "Click to disable" : "Click to enable"}>
+                      <Badge tone={u.is_active ? "green" : "red"}>{u.is_active ? "active" : "disabled"}</Badge>
+                    </button>
+                  </td>
+                  <td className="table-cell muted text-xs">{u.last_login ? timeAgo(u.last_login) : "never"}</td>
+                  <td className="table-cell muted text-xs">{formatDate(u.created_at)}</td>
+                  <td className="table-cell">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Button variant="secondary" className="!px-3.5 !py-1.5 text-xs" icon={KeyRound} onClick={() => openEdit(u)}>Email & password</Button>
+                      {u.id !== me?.id && (
+                        <button className="grid h-8 w-8 place-items-center rounded-full text-rose-500 transition hover:bg-rose-500/10" onClick={() => void remove(u)}
+                                aria-label={`Delete account ${u.email}`} title="Delete account"><Trash2 className="h-4 w-4" /></button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <Modal open={!!editing} onClose={() => setEditing(null)} title={editing ? `Sign-in details: ${editing.full_name}` : ""}>
+        {editing && (
+          <form onSubmit={saveCredentials} className="space-y-4">
+            <p className="muted text-sm">As an administrator you can set this account's email and password directly; the current password is not needed.</p>
+            <Field label="Email"><input type="email" className="input" autoComplete="off" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></Field>
+            <Field label="New password" hint="Leave blank to keep the current password. 8+ characters with a letter and a number.">
+              <PasswordInput autoComplete="new-password" minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>
+            {form.password && (
+              <Field label="Confirm new password"><PasswordInput autoComplete="new-password" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} required /></Field>
+            )}
+            <div className="flex justify-end gap-2 pt-1">
+              <Button type="button" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
+              <Button type="submit" loading={saving}>Save</Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+    </Card>
+  );
+}
+
+interface AuditRow { id: number; user_email: string | null; action: string; resource: string | null; resource_id: number | null; ip: string | null; created_at: string }
+
+function AuditTab() {
+  const [page, setPage] = useState(0);
+  const audit = useAsync(() => api.get<{ total: number; items: AuditRow[] }>(`/audit${qs({ limit: 50, offset: page * 50 })}`), [page]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [page]);
+  const pages = Math.max(1, Math.ceil((audit.data?.total ?? 0) / 50));
+  return (
+    <Card icon={ScrollText} title="Audit log" subtitle={audit.data ? `${audit.data.total} security-relevant events` : undefined}>
+      {audit.error && <ErrorBox message={audit.error} />}
+      {!audit.data ? <Spinner /> : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead><tr className="border-b border-slate-200 dark:border-white/5">{["When", "User", "Action", "Resource", "IP"].map((h) => <th key={h} className="table-head">{h}</th>)}</tr></thead>
+              <tbody>
+                {audit.data.items.map((r) => (
+                  <tr key={r.id} className="border-b border-slate-100 last:border-0 dark:border-white/[.03]">
+                    <td className="table-cell muted whitespace-nowrap text-xs">{formatDate(r.created_at, true)}</td>
+                    <td className="table-cell text-xs">{r.user_email ?? "-"}</td>
+                    <td className="table-cell"><Badge tone={r.action.includes("fail") ? "red" : r.action.includes("delete") ? "amber" : "blue"}>{r.action}</Badge></td>
+                    <td className="table-cell text-xs">{r.resource ? `${r.resource}${r.resource_id ? ` #${r.resource_id}` : ""}` : "-"}</td>
+                    <td className="table-cell muted text-xs">{r.ip ?? "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {pages > 1 && (
+            <div className="mt-4 flex items-center justify-between text-sm">
+              <Button variant="ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
+              <span className="muted">Page {page + 1} of {pages}</span>
+              <Button variant="ghost" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Next</Button>
+            </div>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}

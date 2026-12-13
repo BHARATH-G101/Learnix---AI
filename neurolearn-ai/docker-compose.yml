@@ -1,0 +1,43 @@
+# docker compose up --build   ->   http://localhost:8000
+# Requires a .env file next to this one with at least SECRET_KEY set (see .env.example).
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-learnix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-learnix}
+      POSTGRES_DB: ${POSTGRES_DB:-learnix}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-learnix} -d ${POSTGRES_DB:-learnix}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-learnix}:${POSTGRES_PASSWORD:-learnix}@db:5432/${POSTGRES_DB:-learnix}
+      DATA_DIR: /app/backend/data
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
+      # Reach an Ollama server running on the host machine
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      - appdata:/app/backend/data
+
+volumes:
+  pgdata:
+  appdata:

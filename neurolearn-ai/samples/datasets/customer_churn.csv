@@ -1,0 +1,1201 @@
+customer_id,tenure_months,contract,monthly_charges,total_charges,support_tickets,internet_service,payment_method,churn
+C10000,68,Two year,104.39,7365.87,1,DSL,Credit card,No
+C10001,45,One year,57.67,2550.16,1,Fiber,Credit card,No
+C10002,49,Month-to-month,50.66,2413.45,0,DSL,Mailed check,No
+C10003,64,Month-to-month,95.41,5914.47,0,Fiber,Electronic check,Yes
+C10004,42,Month-to-month,73.5,3011.75,1,Fiber,Bank transfer,Yes
+C10005,56,Month-to-month,42.44,2314.49,1,None,Credit card,No
+C10006,60,Month-to-month,60.51,3638.54,1,Fiber,Mailed check,No
+C10007,16,Month-to-month,51.11,807.31,2,DSL,Mailed check,Yes
+C10008,4,Two year,77.41,324.18,2,None,Bank transfer,Yes
+C10009,22,Month-to-month,72.74,1552.9,1,None,Credit card,No
+C10010,21,Two year,98.76,2165.28,3,Fiber,Mailed check,Yes
+C10011,63,One year,87.74,5436.85,2,Fiber,Electronic check,No
+C10012,65,Two year,30.91,2005.8,0,Fiber,Bank transfer,Yes
+C10013,1,Month-to-month,80.17,83.85,0,Fiber,Bank transfer,Yes
+C10014,36,Month-to-month,92.42,3420.47,3,None,Electronic check,Yes
+C10015,59,One year,81.4,5017.15,2,DSL,Electronic check,No
+C10016,10,Month-to-month,95.75,961.22,1,Fiber,Credit card,Yes
+C10017,57,Month-to-month,56.26,3148.42,0,Fiber,Mailed check,No
+C10018,9,One year,46.23,423.36,3,DSL,Credit card,No
+C10019,34,One year,93.25,3229.2,2,DSL,Bank transfer,No
+C10020,58,Month-to-month,43.36,2399.58,2,Fiber,Mailed check,Yes
+C10021,22,Month-to-month,18.0,380.44,0,DSL,Mailed check,No
+C10022,25,Two year,95.63,2497.45,1,Fiber,Electronic check,No
+C10023,20,Month-to-month,51.9,1060.93,1,Fiber,Mailed check,No
+C10024,52,One year,62.35,3346.89,2,Fiber,Credit card,No
+C10025,19,Month-to-month,35.05,645.17,2,None,Electronic check,Yes
+C10026,71,Two year,36.86,2741.23,0,DSL,Credit card,No
+C10027,32,Month-to-month,41.09,1288.7,3,DSL,Electronic check,Yes
+C10028,34,Month-to-month,60.98,1998.7,0,Fiber,Mailed check,Yes
+C10029,36,Month-to-month,79.25,2812.86,2,Fiber,Bank transfer,Yes
+C10030,42,One year,18.0,744.77,0,DSL,Electronic check,No
+C10031,40,Two year,88.8,3395.09,0,DSL,Mailed check,No
+C10032,37,Month-to-month,40.45,1548.51,1,None,Bank transfer,No
+C10033,71,Month-to-month,43.34,3191.05,0,Fiber,Bank transfer,No
+C10034,58,One year,86.95,4890.51,0,Fiber,Bank transfer,No
+C10035,57,One year,68.13,3903.16,2,Fiber,Credit card,No
+C10036,50,Month-to-month,31.59,1638.04,2,Fiber,Electronic check,Yes
+C10037,45,One year,116.11,5161.22,1,DSL,Electronic check,No
+C10038,25,Month-to-month,48.48,1213.09,1,Fiber,Bank transfer,Yes
+C10039,71,Two year,76.18,5270.33,1,Fiber,Mailed check,No
+C10040,34,Month-to-month,75.0,2541.83,0,DSL,Mailed check,No
+C10041,16,One year,105.28,1652.87,2,DSL,Mailed check,Yes
+C10042,61,One year,58.61,3691.14,2,Fiber,Electronic check,No
+C10043,12,One year,95.2,1103.46,1,Fiber,Electronic check,No
+C10044,61,Month-to-month,51.45,2991.88,0,DSL,Credit card,No
+C10045,44,One year,98.05,4487.1,4,Fiber,Bank transfer,Yes
+C10046,9,One year,50.93,443.34,0,None,Bank transfer,No
+C10047,4,Month-to-month,60.94,244.96,2,Fiber,Electronic check,Yes
+C10048,32,Month-to-month,117.4,3835.33,2,Fiber,Mailed check,Yes
+C10049,3,Two year,77.92,229.71,0,DSL,Electronic check,No
+C10050,11,One year,72.74,834.47,0,None,Credit card,No
+C10051,37,Month-to-month,126.05,4588.24,1,Fiber,Mailed check,Yes
+C10052,69,One year,79.03,5287.84,0,DSL,Electronic check,No
+C10053,34,Month-to-month,49.6,1613.1,1,Fiber,Mailed check,No
+C10054,58,Month-to-month,88.37,5330.36,0,Fiber,Bank transfer,No
+C10055,66,Two year,40.46,2594.53,2,Fiber,Electronic check,No
+C10056,59,Month-to-month,98.21,6024.7,2,None,Mailed check,No
+C10057,45,Month-to-month,100.15,4487.08,1,None,Mailed check,No
+C10058,32,Month-to-month,55.68,1858.89,0,Fiber,Mailed check,No
+C10059,37,Month-to-month,54.3,1926.1,1,None,Electronic check,Yes
+C10060,19,Month-to-month,74.41,1464.02,1,Fiber,Credit card,Yes
+C10061,36,Month-to-month,70.35,2654.0,1,DSL,Mailed check,Yes
+C10062,27,Month-to-month,45.56,1256.06,1,Fiber,Bank transfer,Yes
+C10063,18,Month-to-month,84.2,1460.08,0,Fiber,Electronic check,No
+C10064,71,Month-to-month,18.95,1412.39,1,Fiber,Bank transfer,No
+C10065,1,Month-to-month,59.18,60.96,1,Fiber,Credit card,Yes
+C10066,7,One year,59.9,407.14,2,None,Mailed check,Yes
+C10067,14,Two year,63.17,925.99,1,Fiber,Electronic check,No
+C10068,69,Month-to-month,77.68,5138.15,0,Fiber,Bank transfer,No
+C10069,50,One year,39.3,1892.26,2,Fiber,Mailed check,No
+C10070,63,Month-to-month,84.71,5077.88,0,DSL,Mailed check,No
+C10071,15,Month-to-month,65.5,991.57,0,Fiber,Bank transfer,No
+C10072,52,Month-to-month,53.74,2767.61,0,Fiber,Bank transfer,No
+C10073,27,Two year,35.83,927.33,1,Fiber,Credit card,No
+C10074,35,Month-to-month,40.42,1413.72,1,None,Bank transfer,No
+C10075,1,Two year,79.01,82.02,0,Fiber,Bank transfer,No
+C10076,44,Month-to-month,45.9,1937.22,0,Fiber,Mailed check,Yes
+C10077,59,One year,71.6,4283.07,0,DSL,Mailed check,No
+C10078,48,Two year,96.55,4480.84,0,Fiber,Bank transfer,No
+C10079,11,Two year,95.82,1055.15,2,DSL,Credit card,Yes
+C10080,38,Month-to-month,109.01,4077.22,4,None,Electronic check,No
+C10081,19,Month-to-month,62.59,1162.55,1,DSL,Credit card,Yes
+C10082,69,Month-to-month,42.87,2813.75,3,DSL,Electronic check,No
+C10083,63,One year,95.51,6064.31,2,None,Mailed check,No
+C10084,14,Month-to-month,77.74,1082.21,0,DSL,Bank transfer,Yes
+C10085,37,Month-to-month,98.1,3699.15,0,DSL,Mailed check,No
+C10086,67,Two year,70.28,4560.31,5,None,Electronic check,No
+C10087,61,Month-to-month,99.89,6387.97,1,None,Mailed check,Yes
+C10088,51,Month-to-month,91.16,4425.89,1,DSL,Bank transfer,No
+C10089,46,Two year,87.91,3920.9,2,Fiber,Mailed check,Yes
+C10090,3,Month-to-month,82.59,251.28,2,Fiber,Bank transfer,No
+C10091,53,Month-to-month,79.94,4081.75,1,Fiber,Electronic check,No
+C10092,34,Month-to-month,75.83,2516.49,3,Fiber,Bank transfer,Yes
+C10093,7,Month-to-month,75.65,529.64,2,DSL,Electronic check,Yes
+C10094,18,Month-to-month,94.75,1749.22,0,DSL,Credit card,No
+C10095,39,One year,57.2,2312.11,1,None,Electronic check,No
+C10096,52,Two year,113.39,5788.24,0,DSL,Mailed check,No
+C10097,37,One year,67.34,2530.88,2,DSL,Electronic check,Yes
+C10098,44,One year,94.63,3965.17,3,DSL,Bank transfer,No
+C10099,62,Month-to-month,67.74,4363.94,0,DSL,Bank transfer,No
+C10100,49,One year,63.83,3181.38,1,DSL,Mailed check,No
+C10101,26,One year,120.81,3267.4,0,DSL,Credit card,No
+C10102,46,One year,62.27,2781.46,1,Fiber,Electronic check,No
+C10103,43,Two year,38.07,1636.46,1,DSL,Electronic check,No
+C10104,8,One year,52.15,427.37,3,Fiber,Electronic check,No
+C10105,5,Month-to-month,62.07,295.62,0,None,Electronic check,Yes
+C10106,47,One year,123.88,6020.96,0,None,Mailed check,No
+C10107,28,Month-to-month,75.17,2148.49,1,DSL,Mailed check,No
+C10108,43,Month-to-month,93.37,4130.57,1,DSL,Bank transfer,Yes
+C10109,23,One year,44.96,999.18,0,Fiber,Bank transfer,Yes
+C10110,17,Two year,78.82,1377.06,1,Fiber,Credit card,Yes
+C10111,11,Month-to-month,86.79,961.08,1,DSL,Bank transfer,Yes
+C10112,28,Month-to-month,115.04,3108.35,3,Fiber,Mailed check,Yes
+C10113,58,One year,52.59,2937.98,1,DSL,Credit card,No
+C10114,29,Month-to-month,85.09,2555.88,2,None,Credit card,No
+C10115,27,Month-to-month,77.56,2072.86,1,DSL,Credit card,No
+C10116,41,Month-to-month,44.46,1781.31,0,None,Bank transfer,No
+C10117,70,Month-to-month,69.51,4801.58,1,Fiber,Credit card,No
+C10118,28,One year,63.41,1808.27,1,None,Electronic check,No
+C10119,42,One year,18.0,728.51,3,None,Electronic check,No
+C10120,32,Month-to-month,84.97,2627.12,0,DSL,Mailed check,No
+C10121,43,Two year,83.51,3644.67,1,None,Mailed check,No
+C10122,32,Two year,59.03,1963.44,1,DSL,Bank transfer,No
+C10123,46,Month-to-month,36.54,1709.73,0,DSL,Credit card,No
+C10124,39,Month-to-month,107.0,4358.72,2,DSL,Mailed check,Yes
+C10125,49,Month-to-month,76.65,3674.38,0,Fiber,Credit card,No
+C10126,68,Two year,95.42,6393.88,1,Fiber,Credit card,No
+C10127,11,Two year,105.26,1143.12,2,DSL,Electronic check,No
+C10128,40,Month-to-month,56.98,2247.0,2,Fiber,Mailed check,No
+C10129,32,Month-to-month,90.3,2822.76,1,DSL,Bank transfer,No
+C10130,26,Month-to-month,63.97,1711.91,2,Fiber,Electronic check,Yes
+C10131,18,Month-to-month,68.44,1205.23,3,DSL,Credit card,No
+C10132,4,Two year,67.86,269.17,1,None,Bank transfer,No
+C10133,29,Month-to-month,69.97,2023.52,2,DSL,Mailed check,Yes
+C10134,59,Month-to-month,97.85,6059.65,0,Fiber,Mailed check,Yes
+C10135,7,Month-to-month,73.1,502.97,1,DSL,Credit card,Yes
+C10136,29,Month-to-month,66.16,1955.29,2,DSL,Mailed check,No
+C10137,69,One year,63.09,4278.18,0,None,Bank transfer,No
+C10138,68,Month-to-month,78.53,5500.48,1,Fiber,Bank transfer,No
+C10139,16,Month-to-month,47.63,753.52,1,Fiber,Mailed check,Yes
+C10140,1,Month-to-month,57.43,54.68,1,None,Bank transfer,No
+C10141,48,Two year,68.69,3304.74,2,DSL,Mailed check,No
+C10142,2,One year,55.85,109.89,3,None,Credit card,Yes
+C10143,22,Month-to-month,67.04,1440.18,1,DSL,Mailed check,No
+C10144,36,Two year,54.73,1929.42,2,DSL,Mailed check,No
+C10145,63,Month-to-month,120.1,7189.45,0,None,Electronic check,No
+C10146,7,One year,103.23,739.28,1,DSL,Mailed check,Yes
+C10147,48,Month-to-month,81.25,3918.6,2,Fiber,Credit card,Yes
+C10148,38,Two year,68.66,2644.65,4,Fiber,Credit card,No
+C10149,10,Month-to-month,124.77,1256.37,1,Fiber,Credit card,No
+C10150,61,Month-to-month,78.07,4705.63,1,Fiber,Electronic check,Yes
+C10151,61,One year,67.83,4120.55,1,Fiber,Electronic check,No
+C10152,35,Month-to-month,77.58,2708.87,4,Fiber,Bank transfer,Yes
+C10153,68,Month-to-month,77.65,5500.65,1,DSL,Electronic check,Yes
+C10154,44,Month-to-month,105.26,4561.22,0,None,Mailed check,No
+C10155,65,Month-to-month,69.53,4362.37,3,Fiber,Credit card,No
+C10156,69,Month-to-month,122.48,8099.38,2,Fiber,Credit card,No
+C10157,41,Month-to-month,47.95,1933.96,2,None,Credit card,Yes
+C10158,20,Month-to-month,87.35,1759.64,6,None,Mailed check,Yes
+C10159,11,Month-to-month,44.95,498.53,1,None,Bank transfer,Yes
+C10160,40,Month-to-month,115.43,4722.42,2,Fiber,Mailed check,Yes
+C10161,14,One year,61.74,878.14,0,DSL,Bank transfer,Yes
+C10162,54,Month-to-month,68.55,3547.48,3,DSL,Electronic check,No
+C10163,66,Month-to-month,93.11,6077.49,1,DSL,Bank transfer,Yes
+C10164,18,Month-to-month,101.38,1801.19,0,Fiber,Bank transfer,Yes
+C10165,40,One year,42.2,1622.65,0,None,Bank transfer,No
+C10166,4,Month-to-month,61.35,247.57,1,DSL,Credit card,No
+C10167,13,Month-to-month,35.13,469.23,1,Fiber,Mailed check,No
+C10168,27,One year,73.43,1891.98,1,Fiber,Bank transfer,No
+C10169,63,Month-to-month,67.47,4263.35,2,DSL,Bank transfer,No
+C10170,69,Two year,61.28,4067.44,3,Fiber,Electronic check,No
+C10171,46,Two year,52.89,2500.18,3,DSL,Mailed check,No
+C10172,42,Month-to-month,60.35,2549.53,0,Fiber,Bank transfer,No
+C10173,41,One year,51.34,2013.57,1,Fiber,Electronic check,No
+C10174,5,Month-to-month,83.22,416.76,0,Fiber,Electronic check,Yes
+C10175,27,Month-to-month,107.9,2837.83,0,Fiber,Bank transfer,Yes
+C10176,70,Month-to-month,21.73,1476.57,2,None,Credit card,No
+C10177,30,One year,67.1,2046.66,1,Fiber,Mailed check,No
+C10178,16,Two year,59.55,943.7,4,DSL,Credit card,No
+C10179,18,Month-to-month,82.31,1545.02,0,None,Electronic check,Yes
+C10180,51,One year,46.21,2454.87,2,Fiber,Mailed check,No
+C10181,3,Month-to-month,66.34,206.05,3,Fiber,Mailed check,Yes
+C10182,69,Month-to-month,44.01,3009.45,2,DSL,Bank transfer,No
+C10183,63,Two year,87.42,5730.36,0,Fiber,Credit card,No
+C10184,41,One year,72.48,2844.51,3,None,Credit card,No
+C10185,34,Month-to-month,65.96,2304.48,0,Fiber,Mailed check,No
+C10186,55,Two year,79.25,4297.28,2,DSL,Mailed check,No
+C10187,39,Month-to-month,63.84,2580.81,1,Fiber,Electronic check,Yes
+C10188,34,Month-to-month,31.15,1009.29,1,Fiber,Credit card,No
+C10189,23,Month-to-month,84.89,1967.15,1,Fiber,Bank transfer,No
+C10190,32,Two year,77.21,2364.38,1,None,Mailed check,No
+C10191,54,Month-to-month,66.15,3498.74,1,DSL,Bank transfer,No
+C10192,4,Two year,94.62,380.93,0,DSL,Mailed check,No
+C10193,2,One year,100.46,193.67,1,Fiber,Credit card,Yes
+C10194,52,Month-to-month,42.69,2263.0,2,Fiber,Bank transfer,No
+C10195,27,One year,50.47,1364.43,0,None,Credit card,Yes
+C10196,58,Month-to-month,108.68,6129.26,3,DSL,Bank transfer,No
+C10197,3,One year,105.47,317.61,2,DSL,Credit card,Yes
+C10198,65,One year,51.54,3331.96,0,DSL,Mailed check,No
+C10199,9,One year,40.48,347.33,1,Fiber,Bank transfer,No
+C10200,30,Two year,54.06,1655.78,0,None,Bank transfer,Yes
+C10201,69,Month-to-month,57.55,4056.17,2,Fiber,Electronic check,No
+C10202,8,Two year,30.4,253.17,1,Fiber,Bank transfer,No
+C10203,47,Month-to-month,70.78,3473.56,2,DSL,Bank transfer,Yes
+C10204,52,One year,38.0,1950.38,1,Fiber,Bank transfer,No
+C10205,31,Two year,39.74,1249.57,0,DSL,Credit card,No
+C10206,6,Two year,92.9,563.41,1,DSL,Bank transfer,No
+C10207,38,Month-to-month,52.92,1920.95,0,Fiber,Credit card,No
+C10208,31,Month-to-month,68.21,2161.84,1,DSL,Credit card,Yes
+C10209,62,Two year,85.73,5194.36,1,DSL,Credit card,No
+C10210,49,Two year,90.33,4392.91,1,Fiber,Electronic check,No
+C10211,25,Month-to-month,61.57,1557.82,1,Fiber,Credit card,No
+C10212,5,Two year,71.1,355.66,4,Fiber,Bank transfer,No
+C10213,42,Month-to-month,49.36,2027.5,2,Fiber,Bank transfer,No
+C10214,20,Month-to-month,113.68,2358.44,1,Fiber,Bank transfer,Yes
+C10215,49,One year,86.25,4054.58,1,Fiber,Electronic check,No
+C10216,62,Month-to-month,42.42,2657.07,0,DSL,Bank transfer,No
+C10217,26,Month-to-month,70.1,1765.17,0,DSL,Credit card,Yes
+C10218,65,Month-to-month,87.84,5952.16,1,Fiber,Mailed check,No
+C10219,37,Month-to-month,81.99,3166.03,1,DSL,Mailed check,No
+C10220,38,Month-to-month,115.73,4491.7,1,DSL,Bank transfer,Yes
+C10221,55,Month-to-month,104.31,5957.44,1,DSL,Mailed check,No
+C10222,57,One year,56.52,3307.46,1,DSL,Bank transfer,No
+C10223,65,One year,67.77,4472.93,2,Fiber,Electronic check,No
+C10224,71,One year,37.96,2761.87,1,DSL,Mailed check,No
+C10225,11,Two year,76.24,873.09,1,DSL,Credit card,Yes
+C10226,30,Month-to-month,73.78,2150.73,2,Fiber,Credit card,Yes
+C10227,67,Month-to-month,137.59,9429.9,0,DSL,Credit card,No
+C10228,22,Month-to-month,72.44,1542.58,1,DSL,Mailed check,Yes
+C10229,1,Month-to-month,18.0,17.93,1,DSL,Electronic check,No
+C10230,41,One year,53.2,2146.27,1,DSL,Bank transfer,No
+C10231,54,Month-to-month,72.81,3984.35,1,DSL,Mailed check,No
+C10232,53,Month-to-month,38.6,2074.23,0,DSL,Electronic check,No
+C10233,58,One year,48.32,2915.32,1,DSL,Mailed check,No
+C10234,46,Month-to-month,60.86,2894.67,1,Fiber,Mailed check,No
+C10235,10,Month-to-month,78.55,751.34,0,Fiber,Electronic check,No
+C10236,61,One year,65.87,3886.75,1,None,Credit card,No
+C10237,30,One year,47.77,1367.86,1,Fiber,Mailed check,No
+C10238,61,Month-to-month,89.69,5586.21,0,DSL,Credit card,No
+C10239,58,One year,56.51,3227.19,1,Fiber,Credit card,No
+C10240,69,Month-to-month,57.52,4157.42,1,DSL,Credit card,No
+C10241,2,Month-to-month,35.51,68.99,1,DSL,Electronic check,Yes
+C10242,62,One year,50.35,3264.2,2,DSL,Electronic check,No
+C10243,45,Month-to-month,86.29,3982.66,0,None,Bank transfer,No
+C10244,35,Month-to-month,29.56,1061.73,1,DSL,Electronic check,No
+C10245,57,One year,68.22,3930.38,0,Fiber,Credit card,No
+C10246,68,One year,87.94,6209.97,0,Fiber,Credit card,No
+C10247,37,Month-to-month,60.57,2181.55,3,Fiber,Electronic check,Yes
+C10248,7,One year,75.99,551.55,2,Fiber,Mailed check,Yes
+C10249,52,Month-to-month,42.08,2271.5,4,None,Electronic check,No
+C10250,17,Two year,102.76,1765.51,0,DSL,Electronic check,No
+C10251,17,Month-to-month,97.53,1684.76,0,DSL,Mailed check,No
+C10252,14,Month-to-month,75.89,1033.65,3,DSL,Bank transfer,Yes
+C10253,15,Month-to-month,26.12,391.46,0,Fiber,Credit card,Yes
+C10254,65,Two year,43.85,2875.01,1,Fiber,Bank transfer,No
+C10255,26,Month-to-month,94.42,2409.78,0,DSL,Bank transfer,No
+C10256,8,One year,112.83,861.32,0,Fiber,Electronic check,No
+C10257,13,Two year,77.42,1051.71,2,Fiber,Credit card,Yes
+C10258,29,Two year,101.18,3023.99,1,DSL,Electronic check,No
+C10259,25,Month-to-month,54.81,1351.77,2,DSL,Credit card,Yes
+C10260,23,Month-to-month,65.27,1506.03,2,Fiber,Bank transfer,Yes
+C10261,68,One year,70.03,4805.42,3,Fiber,Bank transfer,No
+C10262,62,One year,80.58,5224.75,0,DSL,Mailed check,No
+C10263,41,Month-to-month,31.78,1310.6,2,DSL,Bank transfer,No
+C10264,71,Month-to-month,93.52,6788.34,1,Fiber,Bank transfer,No
+C10265,25,Month-to-month,103.06,2654.61,1,DSL,Mailed check,No
+C10266,10,Month-to-month,41.28,396.31,3,DSL,Credit card,Yes
+C10267,20,One year,36.12,728.31,1,None,Bank transfer,No
+C10268,7,Month-to-month,78.76,575.02,2,Fiber,Bank transfer,Yes
+C10269,68,Month-to-month,53.64,3765.7,0,DSL,Bank transfer,Yes
+C10270,16,Month-to-month,18.0,300.15,3,DSL,Credit card,No
+C10271,32,Month-to-month,90.21,2789.23,3,Fiber,Credit card,Yes
+C10272,15,Month-to-month,73.89,1139.12,3,DSL,Credit card,Yes
+C10273,70,Two year,58.08,3975.76,3,Fiber,Credit card,No
+C10274,12,Month-to-month,122.84,1529.48,0,Fiber,Electronic check,Yes
+C10275,37,Month-to-month,73.47,2795.67,2,Fiber,Credit card,No
+C10276,68,One year,51.16,3435.4,1,DSL,Bank transfer,No
+C10277,38,Month-to-month,72.53,2778.0,2,DSL,Electronic check,No
+C10278,64,Month-to-month,44.0,2807.4,1,Fiber,Bank transfer,No
+C10279,64,Two year,50.96,3405.39,1,Fiber,Bank transfer,No
+C10280,55,Two year,79.66,4404.9,1,DSL,Bank transfer,No
+C10281,53,One year,56.15,2850.23,0,Fiber,Bank transfer,No
+C10282,41,Month-to-month,58.73,2416.46,1,Fiber,Credit card,Yes
+C10283,42,Month-to-month,111.72,4466.64,3,None,Electronic check,No
+C10284,60,Month-to-month,91.49,5289.61,1,DSL,Bank transfer,No
+C10285,31,Month-to-month,90.07,2789.62,1,DSL,Credit card,No
+C10286,68,Month-to-month,83.22,5637.16,1,DSL,Bank transfer,No
+C10287,63,Month-to-month,82.11,4949.97,1,Fiber,Mailed check,No
+C10288,27,One year,106.41,2827.25,1,Fiber,Electronic check,No
+C10289,30,Month-to-month,69.51,2040.89,1,DSL,Credit card,Yes
+C10290,51,Month-to-month,116.39,5809.27,0,DSL,Electronic check,No
+C10291,66,Two year,46.21,3032.49,2,None,Bank transfer,No
+C10292,7,Month-to-month,63.62,424.61,3,Fiber,Mailed check,Yes
+C10293,5,Month-to-month,35.54,169.39,1,DSL,Mailed check,Yes
+C10294,18,Month-to-month,61.41,1076.09,2,Fiber,Credit card,Yes
+C10295,31,One year,82.96,2627.39,4,Fiber,Credit card,No
+C10296,12,One year,106.28,1331.05,2,Fiber,Mailed check,No
+C10297,37,Month-to-month,53.42,2026.99,2,Fiber,Credit card,No
+C10298,39,One year,70.13,2619.32,0,Fiber,Electronic check,No
+C10299,68,Month-to-month,61.02,4284.18,0,Fiber,Bank transfer,No
+C10300,53,Month-to-month,51.54,2818.95,1,Fiber,Credit card,No
+C10301,18,One year,40.27,749.8,2,DSL,Electronic check,No
+C10302,56,Two year,71.52,4096.15,1,DSL,Mailed check,No
+C10303,58,Two year,26.7,1511.59,0,DSL,Bank transfer,No
+C10304,49,One year,72.76,3563.45,3,DSL,Credit card,No
+C10305,49,Month-to-month,70.52,3434.75,2,DSL,Credit card,No
+C10306,23,Month-to-month,53.56,1174.57,0,Fiber,Credit card,No
+C10307,51,Two year,44.73,2290.48,1,DSL,Electronic check,No
+C10308,10,Month-to-month,35.39,345.58,0,DSL,Electronic check,Yes
+C10309,45,Month-to-month,116.78,5492.87,0,None,Electronic check,No
+C10310,66,One year,36.45,2445.75,1,DSL,Electronic check,No
+C10311,69,Two year,108.94,7749.72,1,Fiber,Bank transfer,No
+C10312,22,One year,85.0,1782.56,2,DSL,Mailed check,Yes
+C10313,24,Month-to-month,60.9,1492.59,3,Fiber,Electronic check,Yes
+C10314,44,Month-to-month,41.07,1861.84,0,DSL,Bank transfer,No
+C10315,29,Month-to-month,96.06,2775.03,0,DSL,Mailed check,Yes
+C10316,52,Two year,113.24,5742.69,3,DSL,Credit card,Yes
+C10317,15,Two year,46.65,698.83,0,Fiber,Electronic check,No
+C10318,12,Month-to-month,62.53,754.11,1,Fiber,Credit card,Yes
+C10319,4,Two year,96.29,382.61,2,Fiber,Bank transfer,No
+C10320,34,Month-to-month,78.39,2616.8,2,DSL,Electronic check,No
+C10321,16,Month-to-month,120.0,1952.39,1,DSL,Electronic check,Yes
+C10322,22,Month-to-month,55.75,1274.54,1,DSL,Mailed check,Yes
+C10323,65,Month-to-month,83.56,5305.62,1,Fiber,Electronic check,No
+C10324,58,Month-to-month,38.73,2332.25,0,DSL,Credit card,No
+C10325,60,Month-to-month,122.4,7017.13,2,Fiber,Credit card,No
+C10326,43,One year,51.74,2266.64,2,None,Mailed check,No
+C10327,8,Month-to-month,18.0,141.76,1,None,Mailed check,No
+C10328,54,Two year,66.86,3619.39,1,Fiber,Mailed check,No
+C10329,43,Two year,66.51,2818.36,0,DSL,Credit card,No
+C10330,65,Month-to-month,117.89,7341.38,1,DSL,Credit card,Yes
+C10331,35,Month-to-month,61.53,2081.65,2,Fiber,Electronic check,No
+C10332,13,Two year,69.68,949.95,0,Fiber,Mailed check,No
+C10333,43,Month-to-month,84.84,3617.49,0,Fiber,Bank transfer,Yes
+C10334,33,Month-to-month,109.66,3781.71,1,DSL,Electronic check,Yes
+C10335,47,Month-to-month,68.42,3222.07,1,Fiber,Mailed check,Yes
+C10336,27,Two year,95.99,2695.12,4,Fiber,Mailed check,No
+C10337,22,One year,82.95,1814.84,2,DSL,Electronic check,Yes
+C10338,9,Month-to-month,62.59,590.99,1,Fiber,Mailed check,Yes
+C10339,69,Month-to-month,71.94,4952.7,3,DSL,Mailed check,No
+C10340,54,Month-to-month,70.72,3726.71,1,Fiber,Electronic check,No
+C10341,34,Month-to-month,47.1,1549.49,0,Fiber,Bank transfer,No
+C10342,17,Two year,100.34,1632.75,0,DSL,Credit card,No
+C10343,45,Two year,35.36,1529.14,1,Fiber,Credit card,No
+C10344,30,Month-to-month,99.28,3032.64,0,None,Credit card,Yes
+C10345,46,Month-to-month,93.86,4258.31,0,DSL,Mailed check,Yes
+C10346,7,Month-to-month,67.67,491.39,1,Fiber,Mailed check,No
+C10347,14,Two year,50.86,690.53,3,Fiber,Mailed check,Yes
+C10348,53,One year,64.34,3558.0,1,DSL,Bank transfer,No
+C10349,5,One year,81.82,396.43,0,None,Electronic check,No
+C10350,49,One year,88.58,4240.6,0,None,Bank transfer,No
+C10351,30,Month-to-month,77.17,2278.02,1,Fiber,Mailed check,No
+C10352,1,Two year,94.8,92.55,0,Fiber,Credit card,No
+C10353,55,Month-to-month,56.06,3057.09,1,DSL,Electronic check,Yes
+C10354,50,One year,75.86,3907.85,2,Fiber,Bank transfer,No
+C10355,58,Month-to-month,30.79,1709.25,1,Fiber,Mailed check,No
+C10356,64,Month-to-month,89.09,5555.82,0,Fiber,Bank transfer,No
+C10357,52,Two year,73.83,3667.6,1,DSL,Credit card,No
+C10358,60,Month-to-month,59.61,3675.05,0,DSL,Bank transfer,No
+C10359,9,Month-to-month,99.04,857.46,2,DSL,Mailed check,Yes
+C10360,66,Month-to-month,87.29,5766.67,1,DSL,Bank transfer,No
+C10361,65,One year,18.0,1213.09,1,DSL,Mailed check,No
+C10362,50,Month-to-month,71.0,3484.66,1,Fiber,Credit card,No
+C10363,57,Month-to-month,33.62,1842.69,1,Fiber,Mailed check,No
+C10364,53,Month-to-month,96.67,5003.85,0,Fiber,Bank transfer,No
+C10365,63,Month-to-month,132.23,8696.76,1,Fiber,Bank transfer,No
+C10366,64,Month-to-month,57.04,3502.73,2,Fiber,Credit card,No
+C10367,38,Month-to-month,71.86,2830.07,2,Fiber,Electronic check,Yes
+C10368,58,Month-to-month,63.72,3555.53,2,Fiber,Electronic check,Yes
+C10369,66,One year,78.77,5023.86,0,Fiber,Mailed check,No
+C10370,22,Month-to-month,86.11,1945.97,1,None,Electronic check,No
+C10371,4,Two year,102.18,414.42,1,None,Electronic check,No
+C10372,13,Two year,45.31,578.47,1,DSL,Mailed check,No
+C10373,3,Month-to-month,109.29,334.5,0,Fiber,Bank transfer,Yes
+C10374,31,Month-to-month,46.71,1397.03,2,DSL,Mailed check,No
+C10375,2,Two year,76.93,159.73,1,None,Bank transfer,No
+C10376,19,Month-to-month,98.96,1894.48,1,DSL,Bank transfer,Yes
+C10377,18,Two year,87.83,1651.48,1,DSL,Mailed check,No
+C10378,51,Month-to-month,46.54,2396.33,1,DSL,Electronic check,No
+C10379,18,One year,52.45,950.88,0,None,Electronic check,Yes
+C10380,68,Month-to-month,58.44,4116.17,0,DSL,Mailed check,No
+C10381,14,One year,68.72,970.05,0,Fiber,Credit card,No
+C10382,69,Two year,98.67,6526.87,0,DSL,Mailed check,No
+C10383,41,Month-to-month,37.7,1562.99,0,None,Bank transfer,No
+C10384,18,Two year,81.67,1439.71,1,Fiber,Bank transfer,Yes
+C10385,3,Month-to-month,85.25,259.28,2,Fiber,Electronic check,Yes
+C10386,22,Month-to-month,83.96,1939.12,3,Fiber,Bank transfer,Yes
+C10387,42,Month-to-month,81.66,3467.46,1,Fiber,Credit card,Yes
+C10388,8,Month-to-month,107.96,892.51,1,Fiber,Electronic check,Yes
+C10389,12,Month-to-month,82.2,972.03,1,DSL,Bank transfer,Yes
+C10390,9,One year,91.42,782.6,1,DSL,Bank transfer,No
+C10391,49,Month-to-month,84.09,3933.68,2,DSL,Electronic check,No
+C10392,7,One year,114.83,765.09,1,DSL,Bank transfer,Yes
+C10393,2,Two year,22.5,43.73,0,Fiber,Credit card,No
+C10394,33,Two year,102.05,3290.43,0,DSL,Mailed check,No
+C10395,23,Two year,63.47,1433.75,0,Fiber,Bank transfer,No
+C10396,41,Two year,62.98,2622.04,1,Fiber,Electronic check,No
+C10397,67,Month-to-month,45.76,3142.23,0,Fiber,Mailed check,Yes
+C10398,61,Two year,23.28,1458.25,0,DSL,Credit card,No
+C10399,39,Month-to-month,60.45,2416.95,2,DSL,Credit card,No
+C10400,46,Two year,52.82,2515.96,2,DSL,Electronic check,No
+C10401,58,Two year,82.35,4881.93,1,DSL,Credit card,No
+C10402,32,One year,33.19,1057.73,2,Fiber,Electronic check,No
+C10403,47,Month-to-month,105.79,4928.98,2,DSL,Mailed check,Yes
+C10404,16,Month-to-month,76.8,1177.37,0,DSL,Mailed check,No
+C10405,44,Month-to-month,63.8,2670.59,2,Fiber,Electronic check,Yes
+C10406,17,Month-to-month,52.26,920.14,0,DSL,Mailed check,No
+C10407,14,Month-to-month,50.32,679.73,0,DSL,Bank transfer,No
+C10408,55,Month-to-month,41.75,2379.9,1,DSL,Electronic check,No
+C10409,41,Two year,56.39,2288.74,2,DSL,Mailed check,No
+C10410,27,Two year,70.15,1810.7,1,Fiber,Bank transfer,No
+C10411,3,Month-to-month,65.57,203.18,1,Fiber,Credit card,Yes
+C10412,17,Month-to-month,34.64,601.51,1,Fiber,Mailed check,Yes
+C10413,57,Month-to-month,63.35,3790.65,0,DSL,Credit card,Yes
+C10414,34,Month-to-month,47.67,1627.56,1,DSL,Credit card,No
+C10415,69,Month-to-month,74.0,5325.6,1,DSL,Mailed check,No
+C10416,64,One year,116.62,7468.39,1,Fiber,Electronic check,No
+C10417,61,Month-to-month,85.63,5098.87,1,Fiber,Electronic check,No
+C10418,2,Month-to-month,62.17,123.11,2,Fiber,Electronic check,Yes
+C10419,4,Month-to-month,29.38,119.4,0,DSL,Bank transfer,No
+C10420,42,One year,34.63,1511.16,1,Fiber,Mailed check,Yes
+C10421,25,Month-to-month,27.83,717.74,0,Fiber,Electronic check,No
+C10422,60,Month-to-month,88.15,5516.75,3,Fiber,Bank transfer,No
+C10423,23,Month-to-month,50.87,1174.34,1,None,Credit card,Yes
+C10424,11,Two year,71.57,784.19,0,DSL,Bank transfer,No
+C10425,9,Month-to-month,54.45,491.29,2,None,Bank transfer,Yes
+C10426,22,One year,72.28,1659.05,1,Fiber,Mailed check,No
+C10427,45,Month-to-month,105.04,4663.57,0,Fiber,Electronic check,Yes
+C10428,9,Two year,52.88,455.0,2,DSL,Mailed check,No
+C10429,57,Month-to-month,61.48,3466.5,2,None,Mailed check,No
+C10430,22,Month-to-month,49.84,1112.9,3,Fiber,Electronic check,Yes
+C10431,23,Two year,91.86,2183.1,0,None,Bank transfer,No
+C10432,48,One year,44.36,2223.6,0,DSL,Credit card,Yes
+C10433,62,Month-to-month,41.68,2632.62,2,None,Credit card,No
+C10434,31,Month-to-month,35.31,1128.91,1,None,Bank transfer,No
+C10435,57,Two year,34.79,2044.98,4,Fiber,Credit card,No
+C10436,22,Month-to-month,81.77,1854.49,1,None,Bank transfer,No
+C10437,10,Month-to-month,134.23,1355.64,2,Fiber,Bank transfer,Yes
+C10438,59,Two year,45.12,2780.51,0,Fiber,Credit card,No
+C10439,55,Month-to-month,93.79,5360.4,0,Fiber,Electronic check,No
+C10440,54,Month-to-month,76.28,3916.35,0,Fiber,Mailed check,No
+C10441,63,Month-to-month,42.45,2573.08,1,DSL,Electronic check,Yes
+C10442,36,Month-to-month,63.08,2382.67,3,DSL,Electronic check,Yes
+C10443,15,Month-to-month,64.18,978.72,2,Fiber,Electronic check,Yes
+C10444,42,One year,52.73,2134.95,1,DSL,Bank transfer,No
+C10445,41,Month-to-month,118.27,5048.34,1,DSL,Mailed check,No
+C10446,28,Month-to-month,22.35,600.09,1,Fiber,Electronic check,Yes
+C10447,46,Two year,79.53,3672.19,2,DSL,Electronic check,No
+C10448,19,Two year,78.29,1470.79,2,Fiber,Mailed check,Yes
+C10449,44,One year,55.51,2390.77,2,DSL,Electronic check,No
+C10450,57,Month-to-month,73.74,4093.55,0,DSL,Bank transfer,No
+C10451,7,Month-to-month,91.94,616.98,0,DSL,Electronic check,Yes
+C10452,33,One year,73.82,2406.14,1,None,Electronic check,No
+C10453,47,Month-to-month,80.43,3629.08,1,None,Electronic check,No
+C10454,4,Two year,87.32,353.62,0,DSL,Electronic check,No
+C10455,45,Month-to-month,19.2,848.58,2,Fiber,Electronic check,No
+C10456,65,Month-to-month,106.96,7137.97,0,Fiber,Credit card,No
+C10457,59,Month-to-month,126.96,7818.37,1,DSL,Mailed check,No
+C10458,49,One year,94.52,4810.7,2,DSL,Mailed check,No
+C10459,58,One year,95.34,5662.16,2,DSL,Credit card,Yes
+C10460,26,One year,34.79,929.91,2,DSL,Credit card,No
+C10461,24,Month-to-month,67.04,1543.32,0,DSL,Electronic check,Yes
+C10462,6,Two year,49.7,312.28,1,None,Credit card,No
+C10463,52,One year,55.32,2898.55,2,DSL,Credit card,No
+C10464,23,Month-to-month,94.18,2175.48,2,DSL,Mailed check,Yes
+C10465,62,Month-to-month,49.9,3147.65,0,DSL,Credit card,No
+C10466,34,One year,66.75,2198.56,2,DSL,Credit card,Yes
+C10467,64,Month-to-month,22.29,1422.28,1,DSL,Mailed check,Yes
+C10468,10,One year,66.04,635.43,2,None,Mailed check,No
+C10469,12,One year,72.25,903.3,0,Fiber,Bank transfer,No
+C10470,25,Month-to-month,52.38,1309.48,0,DSL,Mailed check,No
+C10471,2,Two year,52.0,100.18,1,Fiber,Electronic check,No
+C10472,35,Month-to-month,117.16,4293.25,0,DSL,Bank transfer,No
+C10473,47,Month-to-month,39.76,1883.81,1,None,Credit card,No
+C10474,47,Month-to-month,43.73,2107.76,1,None,Electronic check,No
+C10475,16,Two year,49.77,820.46,0,None,Electronic check,No
+C10476,12,Month-to-month,99.97,1223.15,0,DSL,Bank transfer,No
+C10477,41,One year,122.54,4995.83,1,DSL,Credit card,No
+C10478,45,Month-to-month,78.3,3446.13,2,None,Electronic check,No
+C10479,68,Two year,52.07,3381.97,1,DSL,Electronic check,No
+C10480,64,Two year,59.31,3842.89,3,Fiber,Electronic check,No
+C10481,27,Month-to-month,96.62,2507.03,1,Fiber,Mailed check,No
+C10482,12,Two year,47.22,559.23,0,DSL,Credit card,No
+C10483,18,One year,106.32,1988.32,1,DSL,Electronic check,No
+C10484,63,Month-to-month,105.41,6909.17,2,DSL,Bank transfer,No
+C10485,33,Month-to-month,71.76,2444.34,1,DSL,Electronic check,No
+C10486,71,Month-to-month,86.15,5929.0,1,DSL,Electronic check,No
+C10487,47,Month-to-month,88.74,4354.93,0,DSL,Electronic check,No
+C10488,43,Month-to-month,108.86,4512.5,0,DSL,Bank transfer,No
+C10489,8,Month-to-month,43.71,364.31,1,DSL,Bank transfer,No
+C10490,42,Month-to-month,99.53,4284.25,0,Fiber,Electronic check,Yes
+C10491,28,One year,60.62,1777.27,0,DSL,Mailed check,No
+C10492,60,Two year,50.81,3196.21,2,DSL,Mailed check,No
+C10493,10,Two year,72.57,727.52,1,DSL,Bank transfer,No
+C10494,14,Month-to-month,64.64,887.96,0,Fiber,Bank transfer,Yes
+C10495,48,One year,45.31,2265.86,1,Fiber,Bank transfer,No
+C10496,49,Month-to-month,30.07,1445.95,1,DSL,Mailed check,No
+C10497,59,Month-to-month,46.45,2694.69,2,Fiber,Electronic check,No
+C10498,38,Two year,106.31,4067.65,1,DSL,Bank transfer,Yes
+C10499,27,Month-to-month,119.06,3099.46,0,Fiber,Mailed check,No
+C10500,22,Two year,86.25,1889.17,0,DSL,Mailed check,No
+C10501,27,One year,99.65,2593.08,1,Fiber,Electronic check,No
+C10502,48,Month-to-month,57.08,2726.99,0,None,Mailed check,Yes
+C10503,39,One year,68.07,2762.85,2,Fiber,Electronic check,Yes
+C10504,22,Month-to-month,77.07,1766.79,0,Fiber,Credit card,Yes
+C10505,16,Two year,42.97,719.03,0,DSL,Credit card,Yes
+C10506,51,Month-to-month,45.25,2359.7,1,DSL,Mailed check,No
+C10507,18,Month-to-month,72.43,1335.88,0,Fiber,Mailed check,Yes
+C10508,15,One year,61.99,923.07,1,DSL,Bank transfer,No
+C10509,24,Month-to-month,43.41,1082.95,1,DSL,Bank transfer,No
+C10510,61,Month-to-month,79.66,4681.47,1,Fiber,Electronic check,No
+C10511,33,Month-to-month,63.42,2023.07,2,Fiber,Electronic check,Yes
+C10512,43,Month-to-month,95.53,3950.98,2,DSL,Electronic check,No
+C10513,6,Month-to-month,69.87,415.38,1,Fiber,Electronic check,Yes
+C10514,25,One year,62.49,1493.48,1,Fiber,Electronic check,No
+C10515,54,Two year,73.19,4032.78,3,None,Mailed check,No
+C10516,55,Month-to-month,65.7,3498.86,2,Fiber,Credit card,Yes
+C10517,42,One year,53.3,2280.98,0,None,Credit card,No
+C10518,63,Two year,59.95,3800.87,0,DSL,Mailed check,No
+C10519,22,Month-to-month,88.74,1989.72,0,Fiber,Credit card,Yes
+C10520,12,One year,86.16,1054.85,0,None,Credit card,No
+C10521,6,Month-to-month,102.16,630.5,2,Fiber,Bank transfer,No
+C10522,15,Two year,27.68,414.32,1,DSL,Bank transfer,No
+C10523,55,One year,60.17,3332.69,0,Fiber,Credit card,No
+C10524,65,Two year,59.64,3779.96,1,Fiber,Credit card,No
+C10525,10,One year,74.29,742.98,1,None,Electronic check,No
+C10526,36,Two year,58.7,2026.46,0,Fiber,Electronic check,No
+C10527,10,Month-to-month,57.17,597.69,2,None,Credit card,Yes
+C10528,60,One year,89.57,5604.8,0,Fiber,Credit card,No
+C10529,10,Month-to-month,74.45,712.75,0,DSL,Credit card,Yes
+C10530,46,Month-to-month,40.84,1786.74,1,Fiber,Credit card,No
+C10531,6,Month-to-month,103.36,613.65,0,DSL,Electronic check,Yes
+C10532,53,One year,94.92,5044.23,1,None,Mailed check,No
+C10533,65,One year,55.65,3609.72,5,DSL,Credit card,No
+C10534,52,Two year,90.78,4643.84,1,Fiber,Credit card,No
+C10535,20,Month-to-month,51.62,1045.04,0,Fiber,Mailed check,No
+C10536,60,Month-to-month,98.14,5829.84,0,DSL,Bank transfer,No
+C10537,22,Month-to-month,64.55,1406.75,0,DSL,Bank transfer,No
+C10538,54,Two year,49.93,2570.13,0,Fiber,Mailed check,No
+C10539,60,Month-to-month,60.67,3674.16,0,None,Bank transfer,No
+C10540,35,Month-to-month,50.85,1705.54,1,DSL,Mailed check,No
+C10541,45,One year,74.8,3486.57,0,None,Electronic check,No
+C10542,61,One year,74.38,4526.93,1,Fiber,Credit card,No
+C10543,14,Month-to-month,70.9,978.16,1,Fiber,Mailed check,Yes
+C10544,2,Month-to-month,56.08,113.97,1,DSL,Mailed check,No
+C10545,31,Month-to-month,18.0,579.51,2,DSL,Bank transfer,No
+C10546,13,Two year,72.32,909.01,1,Fiber,Electronic check,No
+C10547,63,One year,22.59,1409.13,0,Fiber,Credit card,No
+C10548,62,Month-to-month,76.1,4941.65,0,Fiber,Credit card,Yes
+C10549,27,Month-to-month,98.27,2749.85,1,DSL,Bank transfer,No
+C10550,22,Month-to-month,76.85,1672.28,1,DSL,Bank transfer,No
+C10551,51,One year,60.26,3030.92,1,Fiber,Mailed check,No
+C10552,33,One year,65.5,2229.79,1,None,Bank transfer,No
+C10553,7,Two year,66.67,447.29,1,DSL,Mailed check,Yes
+C10554,48,Month-to-month,56.27,2597.97,1,DSL,Electronic check,No
+C10555,52,Month-to-month,55.41,2901.8,1,Fiber,Credit card,No
+C10556,5,One year,46.9,236.1,2,Fiber,Credit card,No
+C10557,56,Two year,99.7,5621.92,0,Fiber,Credit card,No
+C10558,38,One year,69.61,2715.31,1,DSL,Mailed check,Yes
+C10559,59,Month-to-month,93.91,5751.96,1,Fiber,Bank transfer,No
+C10560,61,Two year,63.75,3849.83,1,Fiber,Bank transfer,No
+C10561,48,Month-to-month,71.8,3386.38,1,Fiber,Bank transfer,Yes
+C10562,24,Two year,65.74,1632.92,0,None,Electronic check,No
+C10563,27,Month-to-month,81.57,2146.18,0,DSL,Electronic check,No
+C10564,52,Month-to-month,90.67,4891.7,0,Fiber,Electronic check,Yes
+C10565,5,Two year,75.99,387.82,3,Fiber,Electronic check,No
+C10566,17,Month-to-month,53.15,934.87,0,DSL,Mailed check,No
+C10567,37,Two year,50.5,1894.12,2,Fiber,Electronic check,No
+C10568,67,One year,111.48,7175.0,1,None,Credit card,No
+C10569,54,Month-to-month,63.0,3475.06,3,None,Bank transfer,No
+C10570,58,Month-to-month,62.72,3636.37,0,Fiber,Credit card,No
+C10571,14,One year,106.63,1445.61,1,DSL,Bank transfer,No
+C10572,20,Month-to-month,97.2,1866.65,1,Fiber,Electronic check,Yes
+C10573,19,Two year,83.35,1546.11,1,Fiber,Mailed check,No
+C10574,54,Two year,60.02,3119.67,0,Fiber,Mailed check,No
+C10575,39,Month-to-month,128.83,4841.31,2,Fiber,Credit card,Yes
+C10576,15,Month-to-month,79.82,1238.43,2,DSL,Bank transfer,Yes
+C10577,54,Two year,83.67,4721.78,2,Fiber,Credit card,No
+C10578,46,Month-to-month,65.72,3172.7,2,DSL,Bank transfer,No
+C10579,64,Month-to-month,34.64,2230.13,0,DSL,Credit card,No
+C10580,40,Month-to-month,36.63,1474.87,0,DSL,Mailed check,No
+C10581,9,Month-to-month,80.17,689.75,0,Fiber,Mailed check,Yes
+C10582,64,Month-to-month,79.8,4912.38,2,Fiber,Mailed check,No
+C10583,14,One year,64.0,920.23,2,DSL,Electronic check,Yes
+C10584,4,Two year,40.71,163.99,1,DSL,Credit card,No
+C10585,57,Two year,33.96,1948.63,0,DSL,Electronic check,No
+C10586,32,Month-to-month,61.8,2027.69,0,Fiber,Credit card,No
+C10587,46,Month-to-month,33.6,1594.01,1,Fiber,Electronic check,No
+C10588,10,Month-to-month,92.47,944.14,0,None,Electronic check,No
+C10589,52,Two year,98.82,4887.27,1,DSL,Mailed check,No
+C10590,29,Month-to-month,140.0,4077.82,0,Fiber,Bank transfer,Yes
+C10591,71,Month-to-month,91.96,6748.22,0,DSL,Electronic check,Yes
+C10592,46,Two year,55.18,2619.41,1,Fiber,Mailed check,No
+C10593,67,Month-to-month,48.21,3375.07,2,DSL,Bank transfer,Yes
+C10594,57,Month-to-month,18.0,1027.99,1,DSL,Mailed check,No
+C10595,60,One year,55.13,3315.15,1,DSL,Credit card,No
+C10596,7,Month-to-month,65.58,437.24,2,Fiber,Mailed check,Yes
+C10597,56,Two year,94.2,5281.93,0,None,Bank transfer,No
+C10598,43,Month-to-month,85.29,3690.9,1,None,Bank transfer,No
+C10599,29,Month-to-month,84.71,2559.26,2,None,Credit card,Yes
+C10600,23,Month-to-month,75.34,1799.52,2,DSL,Bank transfer,Yes
+C10601,46,One year,86.52,3805.78,1,Fiber,Mailed check,No
+C10602,15,Month-to-month,106.19,1535.81,0,None,Mailed check,Yes
+C10603,14,Two year,43.38,600.18,1,DSL,Mailed check,No
+C10604,63,Two year,58.57,3793.2,3,DSL,Mailed check,No
+C10605,54,Two year,35.29,1842.05,2,DSL,Bank transfer,No
+C10606,42,Month-to-month,110.47,4766.88,2,Fiber,Mailed check,No
+C10607,54,Month-to-month,102.42,5582.02,1,None,Electronic check,Yes
+C10608,23,Month-to-month,88.81,2119.74,2,DSL,Credit card,No
+C10609,52,Two year,40.04,2049.26,1,Fiber,Bank transfer,No
+C10610,15,One year,74.32,1103.92,0,Fiber,Mailed check,No
+C10611,32,Month-to-month,64.13,1961.91,2,Fiber,Electronic check,Yes
+C10612,11,One year,72.02,793.65,2,Fiber,Credit card,Yes
+C10613,27,Two year,65.3,1811.51,0,None,Mailed check,No
+C10614,25,Two year,83.0,2077.75,0,Fiber,Mailed check,No
+C10615,30,One year,60.13,1807.77,0,Fiber,Bank transfer,No
+C10616,34,Two year,91.36,3235.23,2,DSL,Electronic check,No
+C10617,3,Two year,76.03,234.17,0,Fiber,Electronic check,No
+C10618,25,Month-to-month,62.67,1537.65,2,Fiber,Credit card,No
+C10619,60,Month-to-month,67.2,4211.33,1,DSL,Electronic check,No
+C10620,31,One year,58.99,1869.8,2,Fiber,Credit card,No
+C10621,39,Month-to-month,90.35,3453.56,1,DSL,Mailed check,No
+C10622,8,Month-to-month,63.21,491.08,1,DSL,Credit card,Yes
+C10623,28,Two year,77.37,2204.42,0,DSL,Credit card,No
+C10624,69,One year,60.19,4155.99,1,Fiber,Bank transfer,No
+C10625,39,Month-to-month,32.87,1294.61,0,Fiber,Electronic check,No
+C10626,2,Two year,92.65,178.43,0,DSL,Credit card,No
+C10627,52,Month-to-month,43.55,2324.79,1,None,Credit card,No
+C10628,55,Two year,86.98,4956.59,4,DSL,Mailed check,No
+C10629,28,Two year,80.5,2235.93,0,DSL,Electronic check,No
+C10630,3,Month-to-month,28.6,84.12,1,DSL,Credit card,Yes
+C10631,59,Month-to-month,46.38,2866.37,0,Fiber,Mailed check,No
+C10632,18,Month-to-month,57.15,1077.55,3,DSL,Mailed check,Yes
+C10633,66,Two year,49.48,3143.13,2,Fiber,Electronic check,No
+C10634,26,Month-to-month,40.45,1055.97,0,Fiber,Credit card,Yes
+C10635,28,Month-to-month,88.5,2462.36,0,DSL,Credit card,Yes
+C10636,57,Two year,64.01,3568.38,2,Fiber,Credit card,No
+C10637,10,One year,79.64,797.91,1,DSL,Mailed check,Yes
+C10638,3,One year,59.24,180.71,1,DSL,Electronic check,Yes
+C10639,54,One year,77.63,4136.1,1,Fiber,Electronic check,No
+C10640,66,Month-to-month,51.22,3315.45,4,None,Electronic check,No
+C10641,71,Month-to-month,69.34,5102.01,0,Fiber,Electronic check,No
+C10642,10,Month-to-month,84.55,858.85,0,None,Electronic check,Yes
+C10643,11,Month-to-month,71.13,767.2,0,Fiber,Mailed check,Yes
+C10644,25,Month-to-month,58.57,1413.91,0,DSL,Mailed check,No
+C10645,51,One year,42.83,2159.16,1,None,Electronic check,No
+C10646,65,One year,74.19,5034.12,0,DSL,Electronic check,No
+C10647,59,One year,78.62,4791.96,3,DSL,Credit card,No
+C10648,27,Month-to-month,63.54,1665.84,0,Fiber,Bank transfer,No
+C10649,66,Month-to-month,50.77,3386.36,1,DSL,Bank transfer,No
+C10650,19,Two year,83.56,1509.09,1,DSL,Mailed check,No
+C10651,9,Month-to-month,132.04,1236.74,0,Fiber,Electronic check,Yes
+C10652,31,Month-to-month,62.44,2021.21,2,Fiber,Electronic check,No
+C10653,7,Month-to-month,78.42,533.38,2,None,Bank transfer,Yes
+C10654,49,Two year,79.43,3830.82,0,DSL,Mailed check,No
+C10655,71,Month-to-month,18.0,1252.58,1,Fiber,Credit card,No
+C10656,8,Month-to-month,73.1,566.44,0,DSL,Bank transfer,Yes
+C10657,9,Month-to-month,52.34,479.7,0,DSL,Bank transfer,No
+C10658,13,One year,104.62,1343.31,1,None,Mailed check,No
+C10659,13,Two year,63.65,786.49,0,DSL,Credit card,No
+C10660,38,One year,50.56,1867.41,2,Fiber,Credit card,No
+C10661,41,Month-to-month,64.54,2688.73,1,Fiber,Credit card,No
+C10662,68,Month-to-month,74.16,5144.59,1,Fiber,Electronic check,No
+C10663,32,One year,56.0,1705.37,0,None,Credit card,No
+C10664,66,Two year,68.68,4555.53,0,Fiber,Mailed check,No
+C10665,54,Month-to-month,36.15,1979.18,0,Fiber,Electronic check,No
+C10666,61,One year,64.37,3980.33,1,None,Credit card,No
+C10667,14,Month-to-month,89.39,1270.41,2,Fiber,Bank transfer,Yes
+C10668,33,Month-to-month,119.23,4044.86,2,DSL,Credit card,Yes
+C10669,65,Month-to-month,87.66,5604.01,1,None,Credit card,No
+C10670,54,One year,76.8,4292.76,1,None,Credit card,No
+C10671,16,Two year,99.59,1584.14,0,Fiber,Electronic check,Yes
+C10672,61,One year,95.48,5568.3,1,DSL,Credit card,No
+C10673,55,Month-to-month,111.6,6230.93,2,Fiber,Electronic check,No
+C10674,11,One year,97.07,1050.97,1,DSL,Electronic check,Yes
+C10675,5,Month-to-month,67.05,339.78,2,Fiber,Mailed check,No
+C10676,19,Month-to-month,76.46,1434.33,1,Fiber,Credit card,Yes
+C10677,34,Month-to-month,74.48,2531.79,1,Fiber,Credit card,Yes
+C10678,11,Month-to-month,77.55,857.77,0,Fiber,Bank transfer,Yes
+C10679,3,Month-to-month,75.01,229.71,3,DSL,Electronic check,Yes
+C10680,8,Month-to-month,50.44,395.3,0,Fiber,Credit card,No
+C10681,23,Month-to-month,18.0,421.03,0,Fiber,Bank transfer,No
+C10682,28,Month-to-month,53.21,1450.1,1,Fiber,Electronic check,No
+C10683,23,Month-to-month,19.35,458.0,0,Fiber,Bank transfer,Yes
+C10684,32,Two year,71.7,2232.75,0,Fiber,Mailed check,No
+C10685,52,Two year,70.11,3489.63,0,Fiber,Bank transfer,No
+C10686,18,Month-to-month,28.11,482.62,3,DSL,Electronic check,No
+C10687,33,One year,87.2,2905.97,0,Fiber,Electronic check,No
+C10688,52,Two year,91.67,4682.5,1,DSL,Credit card,No
+C10689,5,Month-to-month,72.4,364.7,0,Fiber,Electronic check,Yes
+C10690,67,One year,111.69,7341.59,1,Fiber,Mailed check,No
+C10691,71,Month-to-month,116.79,8241.94,0,Fiber,Mailed check,No
+C10692,21,One year,39.85,867.83,2,None,Credit card,No
+C10693,64,Two year,95.92,6398.89,1,Fiber,Electronic check,No
+C10694,18,Month-to-month,81.02,1391.73,1,Fiber,Electronic check,Yes
+C10695,66,Two year,80.46,5548.37,0,None,Bank transfer,No
+C10696,47,One year,93.36,4390.05,1,Fiber,Bank transfer,No
+C10697,18,One year,52.02,958.8,2,Fiber,Mailed check,No
+C10698,5,One year,55.19,287.8,1,Fiber,Bank transfer,No
+C10699,28,Two year,49.33,1338.2,1,DSL,Credit card,No
+C10700,53,Month-to-month,51.13,2677.94,0,Fiber,Mailed check,No
+C10701,17,One year,67.54,1192.63,0,None,Mailed check,No
+C10702,37,Month-to-month,33.7,1249.31,1,Fiber,Electronic check,No
+C10703,9,Month-to-month,43.86,410.43,3,DSL,Electronic check,Yes
+C10704,31,One year,84.44,2706.11,2,DSL,Mailed check,No
+C10705,3,Month-to-month,68.23,214.89,1,DSL,Bank transfer,Yes
+C10706,71,Month-to-month,79.57,5740.31,0,DSL,Mailed check,No
+C10707,36,One year,22.77,784.23,1,Fiber,Mailed check,Yes
+C10708,60,Two year,50.4,3145.76,0,Fiber,Electronic check,No
+C10709,9,One year,56.11,489.09,1,None,Credit card,No
+C10710,12,Month-to-month,70.81,820.55,1,Fiber,Bank transfer,Yes
+C10711,13,One year,55.34,709.99,2,DSL,Credit card,No
+C10712,41,Month-to-month,93.33,3714.39,1,DSL,Bank transfer,No
+C10713,62,One year,68.54,4096.28,0,None,Bank transfer,No
+C10714,44,One year,70.43,3141.74,1,Fiber,Electronic check,Yes
+C10715,35,One year,70.34,2562.84,1,Fiber,Electronic check,No
+C10716,67,Month-to-month,87.7,5737.01,1,None,Mailed check,No
+C10717,14,Month-to-month,58.21,804.67,2,DSL,Electronic check,Yes
+C10718,12,One year,98.06,1193.34,1,DSL,Electronic check,Yes
+C10719,48,Month-to-month,81.5,3833.75,1,DSL,Bank transfer,Yes
+C10720,61,One year,73.85,4501.81,2,DSL,Electronic check,No
+C10721,19,Month-to-month,71.04,1405.47,1,DSL,Electronic check,Yes
+C10722,19,Month-to-month,83.01,1516.79,2,DSL,Electronic check,No
+C10723,38,Month-to-month,95.38,3637.04,3,Fiber,Mailed check,Yes
+C10724,56,One year,93.64,5093.39,0,DSL,Credit card,No
+C10725,21,Two year,79.4,1712.97,0,Fiber,Mailed check,Yes
+C10726,59,Two year,91.92,5265.02,1,None,Mailed check,No
+C10727,37,Month-to-month,72.96,2783.42,3,Fiber,Electronic check,No
+C10728,51,One year,101.31,5116.64,2,DSL,Electronic check,No
+C10729,45,Month-to-month,69.33,3254.25,3,DSL,Bank transfer,No
+C10730,35,One year,18.12,625.51,0,Fiber,Bank transfer,No
+C10731,39,Month-to-month,103.45,4031.73,3,DSL,Bank transfer,No
+C10732,71,Month-to-month,72.7,4958.69,2,DSL,Bank transfer,Yes
+C10733,29,Month-to-month,40.72,1154.57,4,Fiber,Mailed check,No
+C10734,68,Month-to-month,65.04,4385.36,1,None,Bank transfer,No
+C10735,57,One year,47.9,2837.55,1,DSL,Mailed check,No
+C10736,13,One year,122.51,1606.4,3,DSL,Mailed check,Yes
+C10737,63,One year,82.44,5354.53,3,None,Mailed check,Yes
+C10738,28,Month-to-month,30.78,892.3,0,Fiber,Mailed check,Yes
+C10739,13,One year,83.65,1042.88,1,Fiber,Bank transfer,No
+C10740,18,Month-to-month,60.03,1060.54,2,None,Bank transfer,Yes
+C10741,10,One year,117.92,1218.38,0,Fiber,Bank transfer,No
+C10742,25,Month-to-month,43.68,1119.92,3,DSL,Electronic check,Yes
+C10743,9,One year,18.0,163.04,1,Fiber,Bank transfer,No
+C10744,39,Month-to-month,71.65,2767.48,1,DSL,Mailed check,No
+C10745,70,Month-to-month,61.3,4290.51,2,Fiber,Mailed check,No
+C10746,69,Month-to-month,59.59,3912.24,2,DSL,Bank transfer,No
+C10747,67,Month-to-month,18.0,1161.21,3,DSL,Mailed check,No
+C10748,18,Month-to-month,80.67,1431.13,2,Fiber,Electronic check,Yes
+C10749,17,One year,111.83,1832.69,1,DSL,Electronic check,Yes
+C10750,49,Two year,22.27,1061.8,3,DSL,Electronic check,No
+C10751,69,Month-to-month,99.28,7060.29,0,Fiber,Bank transfer,No
+C10752,59,Month-to-month,55.78,3379.27,0,None,Credit card,No
+C10753,15,One year,128.73,1975.53,1,DSL,Electronic check,No
+C10754,53,Month-to-month,80.9,4316.16,0,Fiber,Bank transfer,No
+C10755,36,Two year,65.3,2449.95,0,Fiber,Bank transfer,No
+C10756,32,Month-to-month,97.63,3039.72,2,Fiber,Bank transfer,No
+C10757,36,Month-to-month,83.15,3029.46,4,DSL,Electronic check,Yes
+C10758,39,Month-to-month,55.19,2135.36,1,DSL,Mailed check,Yes
+C10759,65,Month-to-month,87.76,5956.52,3,Fiber,Credit card,Yes
+C10760,57,Month-to-month,57.23,3211.05,0,DSL,Electronic check,No
+C10761,3,Month-to-month,25.29,73.88,2,Fiber,Credit card,Yes
+C10762,55,One year,120.79,6821.5,0,DSL,Bank transfer,No
+C10763,23,Two year,61.26,1452.69,0,DSL,Bank transfer,No
+C10764,24,Month-to-month,54.77,1343.24,0,Fiber,Electronic check,Yes
+C10765,43,One year,78.47,3469.84,0,DSL,Bank transfer,No
+C10766,70,Month-to-month,31.01,2103.84,0,DSL,Mailed check,No
+C10767,5,One year,36.16,182.7,0,None,Credit card,No
+C10768,37,Month-to-month,57.51,2135.77,0,Fiber,Credit card,No
+C10769,17,Month-to-month,57.01,1008.86,1,DSL,Mailed check,No
+C10770,65,Two year,71.8,4619.12,0,None,Bank transfer,No
+C10771,34,One year,98.06,3249.25,3,Fiber,Electronic check,No
+C10772,61,Month-to-month,58.15,3478.84,0,None,Bank transfer,No
+C10773,63,Month-to-month,82.32,5192.43,0,Fiber,Bank transfer,Yes
+C10774,8,Two year,85.04,713.2,1,Fiber,Credit card,No
+C10775,55,Two year,42.9,2406.2,2,None,Mailed check,No
+C10776,57,One year,75.71,4410.44,1,Fiber,Bank transfer,No
+C10777,59,Two year,46.43,2730.28,0,Fiber,Credit card,No
+C10778,71,Two year,96.6,6787.73,0,Fiber,Mailed check,No
+C10779,55,One year,81.38,4669.03,2,DSL,Bank transfer,No
+C10780,60,One year,70.41,4203.69,0,DSL,Credit card,No
+C10781,51,Month-to-month,36.51,1792.27,1,Fiber,Mailed check,No
+C10782,21,Month-to-month,72.9,1573.77,0,DSL,Credit card,No
+C10783,61,One year,50.82,3007.58,2,Fiber,Mailed check,Yes
+C10784,50,Two year,87.65,4334.35,1,DSL,Mailed check,No
+C10785,49,Month-to-month,67.02,3320.78,1,Fiber,Mailed check,Yes
+C10786,70,Month-to-month,49.69,3593.76,0,DSL,Bank transfer,No
+C10787,53,Month-to-month,93.14,4692.96,2,None,Credit card,Yes
+C10788,25,One year,88.04,2234.47,2,Fiber,Credit card,Yes
+C10789,22,Month-to-month,55.17,1169.59,1,None,Electronic check,No
+C10790,24,One year,99.05,2408.4,0,DSL,Bank transfer,No
+C10791,12,Month-to-month,62.54,758.35,1,DSL,Credit card,Yes
+C10792,6,One year,62.27,374.23,1,Fiber,Electronic check,No
+C10793,54,One year,73.1,3918.33,1,DSL,Credit card,No
+C10794,56,Month-to-month,51.18,2877.8,1,DSL,Mailed check,No
+C10795,12,Month-to-month,58.96,739.86,2,DSL,Mailed check,Yes
+C10796,28,Month-to-month,65.99,1820.41,1,None,Electronic check,No
+C10797,66,One year,108.26,7124.69,1,DSL,Credit card,No
+C10798,60,Month-to-month,107.49,6221.96,1,Fiber,Electronic check,No
+C10799,43,Month-to-month,63.53,2701.34,1,None,Credit card,No
+C10800,69,Month-to-month,110.26,7266.9,1,DSL,Credit card,No
+C10801,24,Month-to-month,68.92,1721.82,1,DSL,Credit card,No
+C10802,60,Two year,79.51,4696.8,1,DSL,Credit card,No
+C10803,67,Two year,92.09,6440.06,0,Fiber,Electronic check,No
+C10804,43,Two year,77.3,3202.62,1,Fiber,Mailed check,No
+C10805,12,Two year,130.38,1589.82,1,Fiber,Electronic check,Yes
+C10806,21,One year,76.08,1614.07,2,DSL,Credit card,No
+C10807,37,Month-to-month,40.06,1506.11,1,None,Credit card,Yes
+C10808,20,Two year,102.64,2113.38,0,DSL,Electronic check,No
+C10809,7,One year,59.7,400.12,0,DSL,Bank transfer,No
+C10810,13,One year,62.39,830.48,0,Fiber,Bank transfer,No
+C10811,69,One year,18.0,1183.14,2,Fiber,Mailed check,No
+C10812,28,Two year,95.02,2607.73,1,Fiber,Mailed check,No
+C10813,41,Month-to-month,90.46,3837.69,0,Fiber,Credit card,No
+C10814,32,One year,89.98,2899.62,1,Fiber,Credit card,No
+C10815,58,Month-to-month,94.46,5714.79,0,Fiber,Credit card,No
+C10816,8,Month-to-month,112.28,930.76,1,Fiber,Electronic check,Yes
+C10817,21,Month-to-month,68.85,1434.75,0,DSL,Electronic check,No
+C10818,42,Month-to-month,93.44,3838.74,1,DSL,Mailed check,No
+C10819,57,Month-to-month,51.4,2842.99,1,DSL,Credit card,No
+C10820,33,Month-to-month,61.15,1925.59,1,None,Electronic check,No
+C10821,50,Month-to-month,96.42,4925.29,2,Fiber,Electronic check,Yes
+C10822,57,Two year,79.78,4686.63,0,None,Electronic check,No
+C10823,46,One year,36.66,1610.09,1,DSL,Bank transfer,No
+C10824,59,One year,79.03,4658.89,0,DSL,Credit card,No
+C10825,68,Two year,65.43,4596.41,0,None,Credit card,No
+C10826,16,Month-to-month,49.53,803.53,3,DSL,Mailed check,Yes
+C10827,31,Month-to-month,80.86,2485.76,1,Fiber,Electronic check,Yes
+C10828,17,Month-to-month,59.89,1063.89,0,Fiber,Mailed check,No
+C10829,30,Month-to-month,30.74,915.07,2,Fiber,Mailed check,Yes
+C10830,1,Two year,42.22,41.43,4,DSL,Mailed check,Yes
+C10831,50,Month-to-month,114.23,5709.92,0,DSL,Bank transfer,No
+C10832,17,One year,32.13,537.84,2,DSL,Bank transfer,No
+C10833,60,Two year,75.57,4485.28,0,Fiber,Credit card,No
+C10834,52,Month-to-month,85.25,4431.66,1,Fiber,Credit card,Yes
+C10835,24,One year,85.98,1976.33,2,DSL,Mailed check,No
+C10836,33,Month-to-month,39.36,1312.32,3,DSL,Credit card,No
+C10837,48,Month-to-month,61.96,2998.63,1,Fiber,Credit card,No
+C10838,30,Month-to-month,73.52,2252.26,1,Fiber,Mailed check,No
+C10839,15,Month-to-month,90.01,1315.44,2,Fiber,Credit card,Yes
+C10840,4,Month-to-month,53.88,205.63,1,DSL,Credit card,No
+C10841,40,Month-to-month,40.91,1670.41,1,DSL,Bank transfer,No
+C10842,38,Two year,95.06,3564.94,1,Fiber,Mailed check,No
+C10843,55,Month-to-month,97.63,5422.05,1,None,Credit card,No
+C10844,10,Month-to-month,79.25,774.33,2,Fiber,Electronic check,Yes
+C10845,5,Two year,54.78,269.75,1,Fiber,Credit card,No
+C10846,53,Month-to-month,80.17,4148.29,1,Fiber,Mailed check,No
+C10847,52,Two year,72.73,3779.18,3,DSL,Mailed check,No
+C10848,57,Two year,90.94,5260.18,2,DSL,Electronic check,No
+C10849,2,One year,38.77,75.49,4,DSL,Credit card,No
+C10850,47,Month-to-month,72.91,3363.75,3,None,Mailed check,Yes
+C10851,69,Month-to-month,66.02,4538.26,2,Fiber,Mailed check,No
+C10852,55,Month-to-month,42.26,2369.95,0,Fiber,Bank transfer,No
+C10853,34,Month-to-month,75.39,2529.72,0,Fiber,Electronic check,No
+C10854,34,Month-to-month,70.87,2304.1,0,DSL,Bank transfer,Yes
+C10855,30,Month-to-month,59.74,1795.59,1,Fiber,Credit card,No
+C10856,4,Two year,79.9,318.14,1,Fiber,Bank transfer,No
+C10857,52,Month-to-month,34.53,1884.8,0,DSL,Credit card,No
+C10858,39,Two year,68.66,2699.2,2,None,Electronic check,No
+C10859,38,One year,80.79,2930.7,1,None,Electronic check,No
+C10860,67,Month-to-month,77.1,5240.01,1,Fiber,Electronic check,No
+C10861,52,One year,96.91,4829.11,3,DSL,Electronic check,Yes
+C10862,69,Month-to-month,39.97,2722.76,1,DSL,Bank transfer,No
+C10863,7,Month-to-month,32.3,215.59,1,None,Credit card,No
+C10864,68,Two year,75.98,5218.73,2,Fiber,Credit card,No
+C10865,40,Month-to-month,81.38,3148.69,0,None,Bank transfer,No
+C10866,29,Month-to-month,123.0,3725.47,0,DSL,Bank transfer,No
+C10867,40,Month-to-month,85.42,3312.04,2,Fiber,Mailed check,Yes
+C10868,3,One year,48.15,151.21,2,DSL,Electronic check,No
+C10869,67,Month-to-month,90.15,6289.99,1,Fiber,Electronic check,Yes
+C10870,45,Month-to-month,48.86,2202.66,2,Fiber,Bank transfer,No
+C10871,3,One year,32.85,98.2,1,DSL,Electronic check,No
+C10872,65,Month-to-month,135.23,8692.44,0,DSL,Bank transfer,Yes
+C10873,33,One year,78.15,2643.17,2,Fiber,Mailed check,No
+C10874,9,Month-to-month,87.87,766.15,1,DSL,Credit card,Yes
+C10875,45,Month-to-month,84.09,3728.99,0,DSL,Credit card,No
+C10876,5,Month-to-month,115.3,551.06,1,DSL,Mailed check,No
+C10877,40,One year,77.1,3061.59,0,DSL,Bank transfer,No
+C10878,55,Two year,100.44,5353.7,0,DSL,Electronic check,No
+C10879,6,One year,44.32,277.08,0,DSL,Mailed check,No
+C10880,57,Month-to-month,35.2,1996.48,0,DSL,Mailed check,Yes
+C10881,43,Month-to-month,105.66,4417.45,1,None,Bank transfer,No
+C10882,24,Month-to-month,106.87,2506.82,2,Fiber,Bank transfer,Yes
+C10883,16,Month-to-month,82.77,1281.71,0,None,Bank transfer,No
+C10884,1,Month-to-month,75.65,72.54,0,DSL,Credit card,Yes
+C10885,14,Month-to-month,74.15,991.73,2,Fiber,Mailed check,Yes
+C10886,21,Two year,52.8,1132.8,0,DSL,Mailed check,No
+C10887,63,One year,108.47,6563.61,4,Fiber,Mailed check,Yes
+C10888,37,Two year,86.47,3308.69,1,DSL,Bank transfer,No
+C10889,15,One year,82.65,1297.73,1,DSL,Mailed check,No
+C10890,53,Month-to-month,79.4,4382.57,1,DSL,Mailed check,No
+C10891,33,Month-to-month,96.2,3071.93,1,DSL,Mailed check,Yes
+C10892,60,Month-to-month,82.63,5103.05,2,DSL,Electronic check,No
+C10893,54,Month-to-month,88.63,4832.63,0,Fiber,Bank transfer,No
+C10894,67,Month-to-month,40.78,2854.05,2,Fiber,Bank transfer,Yes
+C10895,51,One year,82.75,4132.97,1,DSL,Electronic check,No
+C10896,8,Month-to-month,124.68,1007.94,1,None,Bank transfer,Yes
+C10897,40,Month-to-month,57.04,2308.1,0,Fiber,Credit card,No
+C10898,31,Month-to-month,66.78,2005.94,3,None,Bank transfer,No
+C10899,58,One year,92.3,5407.07,1,Fiber,Bank transfer,No
+C10900,11,One year,93.93,1056.5,2,DSL,Credit card,Yes
+C10901,34,One year,85.61,3000.05,2,Fiber,Credit card,No
+C10902,59,Month-to-month,29.56,1806.09,5,DSL,Mailed check,No
+C10903,45,Month-to-month,82.54,3538.46,0,Fiber,Electronic check,Yes
+C10904,3,Month-to-month,40.41,124.36,0,DSL,Bank transfer,Yes
+C10905,59,Month-to-month,49.38,2862.26,4,Fiber,Mailed check,No
+C10906,27,One year,83.7,2319.89,1,Fiber,Electronic check,No
+C10907,49,Two year,62.6,2960.42,3,DSL,Mailed check,No
+C10908,47,One year,90.24,4188.75,0,Fiber,Credit card,No
+C10909,46,Month-to-month,140.0,6379.61,3,None,Bank transfer,Yes
+C10910,30,Month-to-month,89.43,2735.34,1,DSL,Credit card,Yes
+C10911,29,Two year,88.07,2583.6,1,None,Electronic check,No
+C10912,8,Two year,47.61,392.83,1,Fiber,Mailed check,No
+C10913,40,One year,53.93,2050.64,0,DSL,Bank transfer,No
+C10914,21,Month-to-month,43.41,891.96,0,Fiber,Bank transfer,No
+C10915,29,Month-to-month,56.69,1682.8,2,Fiber,Mailed check,Yes
+C10916,12,One year,42.71,499.17,1,Fiber,Credit card,No
+C10917,53,Two year,53.51,2933.51,2,DSL,Bank transfer,No
+C10918,66,Month-to-month,64.78,4194.45,2,DSL,Bank transfer,No
+C10919,28,Month-to-month,44.99,1280.76,1,DSL,Credit card,No
+C10920,31,Month-to-month,34.52,1022.52,1,Fiber,Bank transfer,Yes
+C10921,34,Month-to-month,35.96,1273.52,1,DSL,Bank transfer,No
+C10922,6,Two year,81.35,469.18,2,Fiber,Mailed check,No
+C10923,54,One year,71.49,3826.18,2,Fiber,Credit card,No
+C10924,63,Two year,95.65,5959.23,2,DSL,Credit card,No
+C10925,36,Month-to-month,96.11,3391.95,2,DSL,Bank transfer,No
+C10926,5,Month-to-month,61.48,308.51,0,DSL,Credit card,No
+C10927,25,One year,86.75,2174.09,0,None,Bank transfer,No
+C10928,12,One year,33.99,419.88,1,None,Mailed check,No
+C10929,59,Month-to-month,127.08,7851.68,2,Fiber,Bank transfer,Yes
+C10930,57,Month-to-month,99.89,5864.96,1,None,Electronic check,No
+C10931,28,One year,64.62,1849.78,2,DSL,Electronic check,No
+C10932,27,One year,40.92,1071.45,1,DSL,Electronic check,No
+C10933,60,Month-to-month,79.5,4632.74,1,Fiber,Mailed check,No
+C10934,7,Month-to-month,23.25,154.81,0,Fiber,Electronic check,No
+C10935,56,Two year,50.52,2713.96,1,DSL,Mailed check,No
+C10936,69,Month-to-month,88.72,6294.83,2,Fiber,Mailed check,No
+C10937,32,One year,71.89,2198.54,1,DSL,Electronic check,No
+C10938,54,Month-to-month,57.73,3045.56,3,Fiber,Bank transfer,No
+C10939,51,Month-to-month,93.77,4726.49,0,DSL,Bank transfer,No
+C10940,64,Month-to-month,44.03,2721.32,5,DSL,Credit card,No
+C10941,3,Month-to-month,77.12,227.65,3,DSL,Credit card,Yes
+C10942,51,Month-to-month,57.55,2862.33,0,Fiber,Credit card,No
+C10943,28,Month-to-month,48.82,1354.54,1,DSL,Electronic check,No
+C10944,62,Month-to-month,81.58,4895.36,3,Fiber,Credit card,Yes
+C10945,62,Month-to-month,45.18,2668.28,0,DSL,Credit card,No
+C10946,21,Month-to-month,117.55,2569.43,2,DSL,Credit card,Yes
+C10947,42,Two year,55.38,2382.41,0,DSL,Credit card,No
+C10948,36,Month-to-month,119.75,4427.46,1,DSL,Mailed check,No
+C10949,40,Month-to-month,42.65,1664.16,2,Fiber,Electronic check,Yes
+C10950,60,Two year,85.15,5333.6,4,DSL,Electronic check,No
+C10951,48,Month-to-month,40.01,1984.48,2,None,Credit card,No
+C10952,54,Month-to-month,36.47,1951.34,1,None,Electronic check,No
+C10953,49,Month-to-month,73.99,3549.17,0,DSL,Mailed check,No
+C10954,18,Month-to-month,86.94,1610.78,1,Fiber,Bank transfer,No
+C10955,42,Month-to-month,38.14,1525.12,1,None,Electronic check,No
+C10956,27,Two year,99.6,2708.67,1,DSL,Bank transfer,Yes
+C10957,30,Two year,50.06,1557.05,4,Fiber,Electronic check,No
+C10958,8,Month-to-month,73.28,610.42,1,DSL,Electronic check,No
+C10959,14,Month-to-month,79.49,1160.1,2,None,Mailed check,Yes
+C10960,25,Two year,84.87,2106.64,2,DSL,Bank transfer,No
+C10961,21,Month-to-month,25.05,500.57,0,DSL,Credit card,No
+C10962,46,One year,110.46,5004.78,3,Fiber,Mailed check,No
+C10963,21,Two year,84.04,1724.31,1,None,Bank transfer,No
+C10964,18,One year,59.36,1076.86,2,None,Mailed check,Yes
+C10965,31,Two year,44.4,1407.37,1,DSL,Electronic check,No
+C10966,41,Month-to-month,27.65,1188.06,1,None,Bank transfer,No
+C10967,71,Two year,35.96,2507.0,0,Fiber,Mailed check,No
+C10968,37,Month-to-month,83.62,3051.51,1,Fiber,Credit card,Yes
+C10969,26,Month-to-month,61.47,1532.13,2,Fiber,Credit card,Yes
+C10970,23,Month-to-month,41.71,991.28,4,DSL,Bank transfer,Yes
+C10971,32,Month-to-month,56.83,1818.32,0,None,Electronic check,Yes
+C10972,66,One year,109.1,7008.47,1,None,Mailed check,No
+C10973,27,Two year,61.73,1667.17,0,Fiber,Mailed check,No
+C10974,18,Month-to-month,55.39,995.5,1,DSL,Electronic check,Yes
+C10975,42,Month-to-month,103.77,4496.65,1,DSL,Credit card,Yes
+C10976,55,Month-to-month,81.55,4363.95,0,Fiber,Electronic check,No
+C10977,68,Month-to-month,71.11,4838.81,1,None,Electronic check,Yes
+C10978,20,Two year,54.81,1090.16,0,DSL,Mailed check,No
+C10979,64,Two year,31.19,1916.38,1,Fiber,Electronic check,No
+C10980,61,Two year,40.74,2395.18,0,Fiber,Mailed check,No
+C10981,27,One year,57.99,1525.14,2,DSL,Bank transfer,No
+C10982,24,One year,64.51,1538.13,2,None,Bank transfer,No
+C10983,19,Month-to-month,78.91,1507.61,0,Fiber,Electronic check,Yes
+C10984,23,Month-to-month,83.79,1974.44,0,DSL,Credit card,No
+C10985,63,Month-to-month,75.57,4956.16,0,Fiber,Mailed check,Yes
+C10986,23,Two year,75.51,1665.79,1,None,Electronic check,No
+C10987,36,Month-to-month,44.81,1689.56,0,Fiber,Bank transfer,No
+C10988,67,Month-to-month,18.0,1195.46,1,None,Bank transfer,No
+C10989,49,Month-to-month,56.98,2870.38,0,DSL,Bank transfer,No
+C10990,10,Month-to-month,46.15,453.75,0,DSL,Credit card,Yes
+C10991,6,One year,53.68,329.49,0,DSL,Electronic check,Yes
+C10992,16,Month-to-month,63.14,1028.99,0,DSL,Mailed check,No
+C10993,62,Month-to-month,38.91,2296.44,3,Fiber,Credit card,Yes
+C10994,17,Two year,42.24,744.77,4,Fiber,Mailed check,No
+C10995,23,Two year,67.49,1481.45,2,Fiber,Mailed check,No
+C10996,39,One year,72.89,2840.58,1,Fiber,Credit card,No
+C10997,36,One year,53.6,1875.04,1,Fiber,Credit card,No
+C10998,6,Month-to-month,82.46,499.3,1,DSL,Electronic check,Yes
+C10999,15,Two year,64.51,936.88,1,DSL,Mailed check,Yes
+C11000,71,One year,44.5,3193.98,1,DSL,Bank transfer,No
+C11001,30,Month-to-month,71.02,2188.11,0,DSL,Mailed check,No
+C11002,20,Month-to-month,117.06,2363.12,1,None,Mailed check,Yes
+C11003,59,Month-to-month,53.13,3240.51,0,None,Mailed check,No
+C11004,34,Month-to-month,99.15,3331.14,1,Fiber,Mailed check,No
+C11005,59,Month-to-month,104.44,6265.79,0,DSL,Mailed check,No
+C11006,12,Month-to-month,107.45,1282.63,1,None,Credit card,No
+C11007,34,Month-to-month,49.43,1750.44,3,Fiber,Electronic check,Yes
+C11008,58,Month-to-month,120.38,6699.25,1,DSL,Credit card,No
+C11009,55,Month-to-month,72.91,4158.24,0,DSL,Bank transfer,Yes
+C11010,49,Month-to-month,63.66,2967.56,1,DSL,Credit card,Yes
+C11011,33,Month-to-month,64.24,2195.28,0,DSL,Electronic check,No
+C11012,59,Month-to-month,85.04,4809.3,2,DSL,Electronic check,No
+C11013,27,One year,71.28,1962.49,1,Fiber,Electronic check,No
+C11014,47,Month-to-month,65.58,2959.46,1,None,Credit card,Yes
+C11015,39,Month-to-month,102.09,4093.14,0,DSL,Credit card,Yes
+C11016,22,One year,51.93,1110.76,0,Fiber,Credit card,No
+C11017,15,Month-to-month,43.92,630.49,1,DSL,Mailed check,No
+C11018,38,Month-to-month,89.83,3539.86,2,DSL,Electronic check,Yes
+C11019,23,One year,87.59,2029.98,1,None,Bank transfer,No
+C11020,37,One year,97.35,3727.07,2,DSL,Bank transfer,No
+C11021,51,Two year,43.2,2267.53,0,DSL,Electronic check,No
+C11022,57,Two year,97.03,5306.32,0,Fiber,Bank transfer,No
+C11023,55,One year,82.05,4330.58,1,Fiber,Bank transfer,No
+C11024,37,One year,114.06,4310.9,2,Fiber,Bank transfer,Yes
+C11025,5,Month-to-month,38.79,200.66,2,DSL,Bank transfer,Yes
+C11026,13,One year,75.46,949.62,1,None,Mailed check,Yes
+C11027,53,Month-to-month,63.06,3471.49,0,DSL,Mailed check,No
+C11028,43,Month-to-month,30.26,1239.55,0,Fiber,Electronic check,No
+C11029,59,Month-to-month,52.13,3158.27,4,Fiber,Mailed check,No
+C11030,35,Month-to-month,98.18,3480.13,1,None,Credit card,Yes
+C11031,32,Month-to-month,58.28,1843.53,1,Fiber,Credit card,No
+C11032,18,One year,51.94,923.91,1,DSL,Credit card,No
+C11033,5,One year,91.71,449.73,0,None,Mailed check,No
+C11034,11,One year,94.72,1039.38,1,None,Mailed check,Yes
+C11035,49,Month-to-month,94.67,4638.99,1,DSL,Mailed check,No
+C11036,42,One year,50.26,2040.22,1,None,Credit card,No
+C11037,18,Two year,68.55,1173.87,2,Fiber,Electronic check,No
+C11038,26,Month-to-month,95.77,2496.72,0,None,Credit card,No
+C11039,46,Month-to-month,53.6,2389.29,0,DSL,Electronic check,No
+C11040,28,Month-to-month,51.27,1377.9,0,Fiber,Bank transfer,Yes
+C11041,27,Month-to-month,90.71,2388.5,3,DSL,Bank transfer,No
+C11042,20,Month-to-month,109.06,2103.65,1,Fiber,Credit card,Yes
+C11043,46,Month-to-month,41.2,1964.42,0,None,Electronic check,Yes
+C11044,64,Month-to-month,18.0,1127.87,4,Fiber,Electronic check,Yes
+C11045,19,One year,33.74,650.53,0,DSL,Bank transfer,No
+C11046,21,Month-to-month,44.69,892.48,0,Fiber,Credit card,Yes
+C11047,34,One year,66.56,2299.52,3,DSL,Mailed check,No
+C11048,14,Month-to-month,85.4,1249.92,0,Fiber,Bank transfer,Yes
+C11049,38,One year,66.34,2585.22,1,None,Electronic check,No
+C11050,63,One year,52.49,3394.11,2,Fiber,Bank transfer,No
+C11051,45,One year,73.83,3295.04,0,DSL,Bank transfer,No
+C11052,12,Month-to-month,45.95,550.15,3,None,Bank transfer,Yes
+C11053,15,Two year,68.83,1073.9,1,Fiber,Mailed check,No
+C11054,6,One year,53.96,315.24,0,DSL,Bank transfer,Yes
+C11055,69,Month-to-month,137.01,9458.92,2,Fiber,Mailed check,No
+C11056,25,Month-to-month,90.42,2312.3,2,DSL,Mailed check,No
+C11057,21,Month-to-month,49.12,1014.76,4,None,Credit card,No
+C11058,61,Month-to-month,45.08,2742.17,3,Fiber,Electronic check,No
+C11059,22,Month-to-month,59.05,1238.74,3,None,Credit card,Yes
+C11060,17,Month-to-month,28.88,499.91,1,Fiber,Credit card,Yes
+C11061,19,Month-to-month,51.74,950.34,0,Fiber,Credit card,No
+C11062,29,One year,51.54,1458.61,2,None,Bank transfer,No
+C11063,5,Month-to-month,92.1,447.83,2,Fiber,Mailed check,Yes
+C11064,46,Month-to-month,59.33,2788.72,0,Fiber,Credit card,No
+C11065,31,Month-to-month,50.24,1541.76,2,Fiber,Credit card,No
+C11066,69,Month-to-month,36.49,2642.16,2,None,Bank transfer,No
+C11067,55,Month-to-month,40.58,2298.71,0,None,Bank transfer,No
+C11068,28,Two year,68.34,1994.58,2,DSL,Credit card,No
+C11069,51,Month-to-month,64.62,3357.29,0,DSL,Electronic check,Yes
+C11070,58,Month-to-month,98.36,5550.85,2,DSL,Credit card,Yes
+C11071,14,Month-to-month,54.27,746.39,0,DSL,Bank transfer,No
+C11072,12,Month-to-month,96.48,1141.97,0,Fiber,Mailed check,Yes
+C11073,10,Two year,76.43,741.56,1,DSL,Bank transfer,No
+C11074,4,Two year,69.88,278.59,0,None,Bank transfer,No
+C11075,23,Month-to-month,19.79,468.42,4,Fiber,Credit card,Yes
+C11076,57,Month-to-month,37.75,2156.45,4,Fiber,Credit card,No
+C11077,55,Month-to-month,88.54,4707.18,2,None,Credit card,Yes
+C11078,27,Month-to-month,104.95,2899.61,1,Fiber,Electronic check,Yes
+C11079,35,One year,75.16,2752.96,3,Fiber,Electronic check,Yes
+C11080,55,One year,89.06,4885.82,0,None,Bank transfer,No
+C11081,66,One year,59.81,3806.01,4,DSL,Credit card,No
+C11082,20,One year,60.72,1242.38,3,DSL,Credit card,No
+C11083,47,Month-to-month,53.43,2521.03,2,Fiber,Mailed check,Yes
+C11084,43,Month-to-month,94.37,4182.96,3,DSL,Electronic check,No
+C11085,45,Month-to-month,78.57,3573.01,0,Fiber,Credit card,No
+C11086,57,One year,64.15,3792.55,0,DSL,Mailed check,No
+C11087,55,Month-to-month,61.79,3233.41,1,DSL,Bank transfer,No
+C11088,29,Month-to-month,83.91,2470.0,2,None,Bank transfer,Yes
+C11089,54,Two year,78.08,4259.2,3,DSL,Credit card,No
+C11090,4,Month-to-month,49.2,202.29,1,None,Bank transfer,No
+C11091,25,Month-to-month,112.9,2743.11,1,Fiber,Mailed check,Yes
+C11092,16,Month-to-month,76.43,1233.33,0,DSL,Credit card,No
+C11093,19,Two year,70.26,1303.86,0,Fiber,Mailed check,No
+C11094,65,Month-to-month,106.93,7127.5,1,DSL,Mailed check,No
+C11095,32,Month-to-month,95.6,2930.62,4,DSL,Credit card,Yes
+C11096,6,Month-to-month,67.8,392.87,0,Fiber,Credit card,Yes
+C11097,35,One year,83.4,3048.97,1,DSL,Credit card,No
+C11098,5,Month-to-month,43.25,221.39,0,None,Electronic check,No
+C11099,11,Two year,53.98,579.06,1,Fiber,Credit card,No
+C11100,28,Month-to-month,18.0,494.54,1,DSL,Credit card,No
+C11101,32,One year,100.51,3195.1,1,DSL,Electronic check,Yes
+C11102,17,Month-to-month,22.54,372.97,0,Fiber,Mailed check,No
+C11103,46,Two year,87.03,3859.36,0,Fiber,Electronic check,No
+C11104,36,Month-to-month,49.23,1855.56,2,DSL,Electronic check,No
+C11105,10,One year,45.53,442.18,2,DSL,Electronic check,Yes
+C11106,59,Two year,65.12,3937.36,1,None,Bank transfer,No
+C11107,10,Month-to-month,76.66,783.33,2,DSL,Bank transfer,Yes
+C11108,26,Month-to-month,85.3,2270.07,0,DSL,Electronic check,Yes
+C11109,13,One year,114.29,1456.5,0,Fiber,Bank transfer,Yes
+C11110,67,Month-to-month,78.97,5144.1,1,None,Credit card,No
+C11111,21,Month-to-month,92.03,1955.17,3,DSL,Electronic check,Yes
+C11112,62,One year,55.04,3581.54,0,Fiber,Credit card,No
+C11113,69,Month-to-month,87.84,5993.5,1,DSL,Credit card,No
+C11114,16,Month-to-month,73.83,1148.03,1,None,Bank transfer,Yes
+C11115,2,Month-to-month,58.42,116.94,0,DSL,Mailed check,No
+C11116,1,Month-to-month,67.6,65.5,2,None,Electronic check,Yes
+C11117,14,Month-to-month,68.45,943.64,1,Fiber,Mailed check,Yes
+C11118,29,Month-to-month,74.78,2219.64,3,DSL,Electronic check,Yes
+C11119,12,Month-to-month,80.03,935.63,1,DSL,Electronic check,Yes
+C11120,68,Month-to-month,57.28,3874.9,1,Fiber,Credit card,No
+C11121,34,Month-to-month,51.48,1775.44,0,DSL,Credit card,No
+C11122,61,One year,88.69,5225.72,0,Fiber,Electronic check,No
+C11123,2,Month-to-month,27.59,53.22,3,DSL,Credit card,Yes
+C11124,10,Month-to-month,54.54,570.75,3,DSL,Mailed check,No
+C11125,33,Month-to-month,108.82,3723.14,0,DSL,Mailed check,No
+C11126,12,Month-to-month,18.0,224.31,0,Fiber,Mailed check,No
+C11127,12,Month-to-month,52.67,636.62,1,Fiber,Mailed check,Yes
+C11128,2,Month-to-month,87.19,174.46,0,DSL,Electronic check,Yes
+C11129,20,Month-to-month,28.74,552.31,1,DSL,Electronic check,No
+C11130,55,One year,134.95,7229.34,1,Fiber,Electronic check,No
+C11131,57,Two year,18.0,986.24,2,Fiber,Mailed check,No
+C11132,37,Two year,105.91,3931.32,1,DSL,Credit card,No
+C11133,14,Month-to-month,108.93,1515.21,1,Fiber,Bank transfer,Yes
+C11134,32,Month-to-month,92.91,2875.78,0,None,Electronic check,Yes
+C11135,44,Month-to-month,64.46,2722.46,2,Fiber,Mailed check,No
+C11136,11,Month-to-month,78.93,874.69,3,None,Electronic check,Yes
+C11137,29,Two year,47.57,1330.02,1,DSL,Electronic check,No
+C11138,59,Month-to-month,90.23,5064.24,2,DSL,Credit card,No
+C11139,30,Month-to-month,42.0,1225.42,2,DSL,Bank transfer,No
+C11140,34,One year,63.15,2212.15,1,DSL,Bank transfer,No
+C11141,58,One year,94.91,5591.57,1,Fiber,Electronic check,No
+C11142,48,Month-to-month,42.14,2026.19,1,DSL,Credit card,Yes
+C11143,12,Two year,60.89,710.61,2,Fiber,Credit card,No
+C11144,44,Month-to-month,74.11,3250.26,2,Fiber,Bank transfer,Yes
+C11145,66,One year,36.46,2288.43,1,None,Bank transfer,No
+C11146,16,Month-to-month,99.11,1558.05,3,None,Credit card,Yes
+C11147,64,Two year,78.52,5014.93,0,DSL,Mailed check,No
+C11148,42,Month-to-month,32.11,1293.55,1,Fiber,Electronic check,No
+C11149,48,Month-to-month,68.83,3330.28,1,DSL,Bank transfer,No
+C11150,24,Two year,50.62,1207.9,0,DSL,Bank transfer,No
+C11151,4,Two year,53.56,204.69,0,Fiber,Electronic check,No
+C11152,2,Two year,71.92,138.76,1,Fiber,Credit card,No
+C11153,48,Two year,52.26,2505.56,1,DSL,Electronic check,No
+C11154,70,Month-to-month,94.11,6849.26,2,Fiber,Credit card,Yes
+C11155,43,Month-to-month,52.38,2152.54,3,DSL,Mailed check,No
+C11156,26,Month-to-month,94.54,2473.33,3,Fiber,Mailed check,Yes
+C11157,55,Month-to-month,68.91,3708.35,1,Fiber,Credit card,No
+C11158,68,Two year,91.39,6145.15,3,DSL,Credit card,No
+C11159,16,Month-to-month,56.47,941.68,0,Fiber,Electronic check,Yes
+C11160,8,Month-to-month,57.37,464.92,2,None,Electronic check,No
+C11161,68,Month-to-month,41.19,2740.5,0,None,Bank transfer,No
+C11162,4,Month-to-month,84.45,336.17,1,DSL,Mailed check,Yes
+C11163,63,Month-to-month,93.44,6170.06,0,DSL,Credit card,No
+C11164,11,Month-to-month,122.98,1402.47,0,DSL,Mailed check,No
+C11165,9,Two year,102.26,913.51,0,Fiber,Credit card,No
+C11166,20,One year,76.24,1529.33,0,DSL,Mailed check,No
+C11167,23,Month-to-month,64.73,1482.59,0,Fiber,Electronic check,No
+C11168,24,Two year,79.72,1846.42,0,DSL,Credit card,No
+C11169,3,One year,69.31,217.66,1,DSL,Credit card,No
+C11170,61,Month-to-month,106.59,6325.88,2,Fiber,Mailed check,No
+C11171,59,Two year,93.6,5367.3,0,Fiber,Electronic check,No
+C11172,49,Two year,49.08,2311.23,0,DSL,Electronic check,No
+C11173,65,One year,52.81,3584.3,0,None,Bank transfer,No
+C11174,67,Month-to-month,104.18,7269.6,3,Fiber,Mailed check,Yes
+C11175,71,Two year,77.7,5592.3,2,DSL,Bank transfer,No
+C11176,27,Two year,64.21,1738.64,2,DSL,Credit card,No
+C11177,44,Month-to-month,99.66,4420.58,0,DSL,Mailed check,No
+C11178,55,Month-to-month,60.31,3274.06,0,DSL,Credit card,No
+C11179,48,Two year,63.01,3142.4,3,DSL,Credit card,No
+C11180,57,One year,58.47,3351.9,0,DSL,Mailed check,No
+C11181,49,Month-to-month,20.96,1063.59,0,DSL,Electronic check,No
+C11182,28,One year,91.61,2614.98,0,DSL,Electronic check,No
+C11183,41,Month-to-month,39.77,1659.75,0,DSL,Bank transfer,No
+C11184,15,Two year,55.78,851.02,1,Fiber,Electronic check,No
+C11185,68,Month-to-month,51.4,3591.63,1,Fiber,Credit card,No
+C11186,64,Month-to-month,88.17,5819.72,2,DSL,Electronic check,Yes
+C11187,44,Month-to-month,68.29,3059.79,1,Fiber,Bank transfer,No
+C11188,55,Month-to-month,70.39,3802.06,1,Fiber,Mailed check,Yes
+C11189,24,Two year,28.01,656.32,1,None,Mailed check,Yes
+C11190,28,Month-to-month,67.81,1840.95,1,Fiber,Electronic check,No
+C11191,37,Month-to-month,33.09,1267.92,1,DSL,Credit card,No
+C11192,19,Two year,77.68,1473.82,0,Fiber,Electronic check,Yes
+C11193,2,Month-to-month,79.17,150.43,1,DSL,Electronic check,Yes
+C11194,29,Month-to-month,69.57,2037.52,0,DSL,Mailed check,No
+C11195,52,Two year,121.08,6525.08,1,DSL,Bank transfer,No
+C11196,19,Month-to-month,83.19,1646.78,1,DSL,Electronic check,Yes
+C11197,50,Two year,84.9,4431.17,2,DSL,Electronic check,No
+C11198,43,Two year,73.56,3279.69,0,DSL,Electronic check,No
+C11199,30,Month-to-month,65.18,1892.19,1,Fiber,Electronic check,Yes
