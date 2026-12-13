@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Bot, BrainCircuit, Clock, Lock, Mail, ShieldCheck, TrendingUp, User } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { GoogleButton } from "../components/GoogleButton";
 import { Logo } from "../components/Logo";
 import { Button, Field, PasswordInput } from "../components/ui";
@@ -156,6 +156,10 @@ export default function Login() {
               </button>
             </p>
           )}
+          <p className="muted mt-5 text-center text-[11px]">
+            By continuing you agree to the <Link to="/terms" className="font-semibold hover:underline">Terms of Service</Link> and{" "}
+            <Link to="/privacy" className="font-semibold hover:underline">Privacy Policy</Link>.
+          </p>
         </motion.div>
       </div>
     </div>

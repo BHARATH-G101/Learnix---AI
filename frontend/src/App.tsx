@@ -17,6 +17,8 @@ const ActivityPage = lazy(() => import("./pages/Activity"));
 const Reports = lazy(() => import("./pages/Reports"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Privacy = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Terms })));
 
 function Protected({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -40,6 +42,8 @@ export default function App() {
     <Suspense fallback={<Spinner label="Loading..." />}>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route element={<Protected><Layout /></Protected>}>
           <Route index element={<Dashboard />} />
           <Route path="assistant" element={<Assistant />} />
