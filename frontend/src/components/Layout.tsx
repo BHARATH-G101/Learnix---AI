@@ -7,9 +7,8 @@ import {
 import { useEffect, useState, type FormEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
-import { useInstallPrompt } from "../lib/pwa";
+import { useInstallApp } from "./InstallApp";
 import { useTheme } from "../lib/theme";
-import { useToast } from "../lib/toast";
 import { Logo, LogoMark } from "./Logo";
 
 export const NAV = [
@@ -93,10 +92,9 @@ export function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, toggle } = useTheme();
   const { user, logout } = useAuth();
-  const { available, install } = useInstallPrompt();
+  const inst = useInstallApp();
   const navigate = useNavigate();
   const location = useLocation();
-  const toast = useToast();
   const [q, setQ] = useState("");
   const [menu, setMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -118,9 +116,8 @@ export function Layout() {
     e.preventDefault();
     if (q.trim()) navigate(`/knowledge?semantic=${encodeURIComponent(q.trim())}`);
   };
-  const doInstall = async () => {
-    if (await install()) toast.success("Learnix AI installed", "Launch it from your home screen, desktop or start menu.");
-  };
+  const doInstall = () => void inst.start();
+  const canInstall = inst.kind !== "none";
 
   const searchForm = (
     <form onSubmit={search} className="relative w-full">
@@ -159,6 +156,11 @@ export function Layout() {
           // Stays pinned on phone and web; turns solid as soon as the page scrolls.
           scrolled ? "bg-[#F5EED9] shadow-[0_6px_18px_rgba(120,90,10,.12)] dark:bg-black dark:shadow-[0_1px_0_rgba(255,255,255,.08)]" : "bg-transparent")}>
           <button className="icon-btn lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
+          {/* Phone: search sits left of the centred logo */}
+          <button className={clsx("icon-btn lg:hidden", searchOpen && "!bg-brand-400/30")} onClick={() => setSearchOpen(!searchOpen)}
+                  aria-label="Search knowledge" aria-expanded={searchOpen}>
+            <Search className="h-5 w-5" />
+          </button>
           {/* Phone: centred logo (V 6) */}
           <div className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-center gap-2 lg:hidden">
             <LogoMark size={32} />
@@ -166,13 +168,10 @@ export function Layout() {
           </div>
           <div className="hidden w-full max-w-md lg:block">{searchForm}</div>
           <div className="ml-auto flex items-center gap-2.5">
-            <button className="icon-btn lg:hidden" onClick={() => setSearchOpen(!searchOpen)} aria-label="Search knowledge" aria-expanded={searchOpen}>
-              <Search className="h-5 w-5" />
-            </button>
-            {available && (
-              <button className="btn-primary hidden !py-2 sm:inline-flex" onClick={() => void doInstall()}><Download className="h-4 w-4" /> Install app</button>
+            {canInstall && (
+              <button className="btn-primary hidden !py-2 sm:inline-flex" onClick={doInstall}><Download className="h-4 w-4" /> Install app</button>
             )}
-            <button className="icon-btn hidden sm:grid" onClick={toggle} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
+            <button className="icon-btn" onClick={toggle} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
               {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
             <div className="relative">
@@ -192,10 +191,8 @@ export function Layout() {
                       <Settings className="h-4 w-4" /> Settings</button>
                     <button role="menuitem" className="btn-ghost w-full !justify-start !rounded-2xl" onClick={() => { setMenu(false); navigate("/reports"); }}>
                       <BarChart3 className="h-4 w-4" /> Reports</button>
-                    <button role="menuitem" className="btn-ghost w-full !justify-start !rounded-2xl sm:hidden" onClick={() => { setMenu(false); toggle(); }}>
-                      {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />} {theme === "dark" ? "Light mode" : "Dark mode"}</button>
-                    {available && (
-                      <button role="menuitem" className="btn-ghost w-full !justify-start !rounded-2xl sm:hidden" onClick={() => { setMenu(false); void doInstall(); }}>
+                    {canInstall && (
+                      <button role="menuitem" className="btn-ghost w-full !justify-start !rounded-2xl sm:hidden" onClick={() => { setMenu(false); doInstall(); }}>
                         <Download className="h-4 w-4" /> Install app</button>
                     )}
                     <button role="menuitem" className="btn-ghost w-full !justify-start !rounded-2xl text-rose-500" onClick={async () => { await logout(); navigate("/login"); }}>
@@ -206,6 +203,7 @@ export function Layout() {
             </div>
           </div>
         </header>
+        {inst.modal}
         {searchOpen && <div className={clsx("sticky top-[calc(66px+env(safe-area-inset-top,0px))] z-10 px-3.5 pb-2 lg:hidden", scrolled && "bg-[#F5EED9] dark:bg-black")}>{searchForm}</div>}
 
         <main className="mx-auto w-full max-w-[1500px] px-3.5 pb-[calc(68px+env(safe-area-inset-bottom,0px))] pt-2 lg:px-0 lg:pb-4 lg:pt-1">

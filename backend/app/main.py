@@ -81,6 +81,11 @@ if dist.exists() and (dist / "index.html").exists():
             return JSONResponse({"detail": "Not found"}, status_code=404)
         candidate = (dist / full_path).resolve()
         if full_path and candidate.is_file() and dist.resolve() in candidate.parents:
+            if candidate.suffix == ".apk":  # Android app download (see DEPLOY.md / learnix-android)
+                return FileResponse(candidate, media_type="application/vnd.android.package-archive",
+                                    filename=candidate.name, headers={"Cache-Control": "no-cache"})
+            if candidate.name == "assetlinks.json":  # proves the Android app belongs to this site (no URL bar in the app)
+                return FileResponse(candidate, media_type="application/json", headers={"Cache-Control": "no-cache"})
             headers = {"Cache-Control": "no-cache"} if candidate.name in ("sw.js", "manifest.webmanifest") else None
             return FileResponse(candidate, headers=headers)
         return FileResponse(dist / "index.html", headers={"Cache-Control": "no-cache"})

@@ -3,7 +3,7 @@
  * - API requests are NEVER cached (they carry private data and must be fresh).
  * - Navigations: network first, then cached shell, then offline.html.
  */
-const VERSION = "learnix-v3";
+const VERSION = "learnix-v4";
 const SHELL = ["/", "/offline.html", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png",
   "/icons/maskable-512.png", "/icons/learnix-icon-dark.svg"];
 

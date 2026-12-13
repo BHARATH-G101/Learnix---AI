@@ -168,3 +168,14 @@ def test_status_lists_chain_and_key_counts(keys):
     assert st["chain"] == ["groq", "gemini"] and st["active"] == "groq" and st["generative"]
     assert st["keys"]["groq"]["keys"] == 3 and st["keys"]["gemini"]["keys"] == 2
     assert st["gemini_key_configured"] and st["groq_key_configured"]
+
+
+def test_prompt_allows_general_conversation():
+    p = llm.SYSTEM_PROMPT
+    assert "small talk" in p and "general knowledge" in p and "Do not say that" in p
+    assert "general knowledge" in llm.format_context([])
+
+
+def test_builtin_mode_handles_casual_messages():
+    assert "Learnix" in llm.generate_extractive("hii", [], [])
+    assert "what you can do next" in llm.generate_extractive("what should I do next?", [], [])

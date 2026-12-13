@@ -67,7 +67,7 @@ export default function Dashboard() {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2" icon={TrendingUp} title="Knowledge growth" subtitle="Cumulative knowledge entries indexed per day"
-              action={<Tabs value={days} onChange={setDays} tabs={[{ id: "14", label: "14d" }, { id: "30", label: "30d" }, { id: "90", label: "90d" }]} />}>
+              action={<Tabs segmented value={days} onChange={setDays} tabs={[{ id: "14", label: "14d" }, { id: "30", label: "30d" }, { id: "90", label: "90d" }]} />}>
           {data ? (
             <ChartBox height={280}>
               <ResponsiveContainer>

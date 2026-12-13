@@ -20,8 +20,8 @@ export function Card({ children, className, title, subtitle, action, icon: Icon 
     <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
                     className={clsx("card card-pad", className)}>
       {(title || action) && (
-        <header className="mb-4 flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+          <div className="flex min-w-[min(100%,190px)] flex-1 items-center gap-2.5">
             {Icon && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400"><Icon className="h-4 w-4" /></span>}
             <div className="min-w-0">
               {title && <h3 className="truncate text-[15px] font-semibold">{title}</h3>}
@@ -182,13 +182,17 @@ export function StatCard({ label, value, icon: Icon, hint, tone = "blue", delay 
   );
 }
 
-export function Tabs<T extends string>({ tabs, value, onChange }:
-  { tabs: { id: T; label: string; icon?: LucideIcon }[]; value: T; onChange: (v: T) => void }) {
+export function Tabs<T extends string>({ tabs, value, onChange, segmented }:
+  { tabs: { id: T; label: string; icon?: LucideIcon }[]; value: T; onChange: (v: T) => void; segmented?: boolean }) {
   return (
-    <div className="glass inline-flex flex-wrap gap-1 rounded-full p-1" role="tablist">
+    <div role="tablist"
+         className={clsx("glass gap-1 rounded-full p-1",
+           // segmented: one even row, full width on phones, compact pill on wider screens
+           segmented ? "grid w-full auto-cols-fr grid-flow-col sm:inline-grid sm:w-auto" : "inline-flex flex-wrap")}>
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-                className={clsx("relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition",
+                className={clsx("relative flex items-center justify-center gap-1.5 rounded-full py-1.5 text-sm font-medium tabular-nums transition",
+                  segmented ? "px-4 sm:min-w-[52px] sm:px-3" : "px-3.5",
                   value === t.id ? "text-slate-900 dark:text-white" : "muted hover:text-slate-800 dark:hover:text-white")}>
           {value === t.id && <motion.span layoutId={`tab-${tabs.map((x) => x.id).join()}`}
                                           className="absolute inset-0 rounded-full bg-white shadow-soft dark:bg-white/[.16]" />}

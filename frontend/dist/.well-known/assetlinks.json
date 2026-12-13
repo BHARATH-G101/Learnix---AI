@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.learnix.ai",
+      "sha256_cert_fingerprints": ["3E:47:12:D4:CB:76:3D:9A:FB:11:F4:BB:9F:46:38:25:56:87:CA:11:0C:79:39:DF:66:2D:28:B2:36:A5:80:84"]
+    }
+  }
+]

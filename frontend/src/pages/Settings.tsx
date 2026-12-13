@@ -7,7 +7,7 @@ import { api, qs } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { formatDate, timeAgo } from "../lib/format";
 import { useAsync } from "../lib/hooks";
-import { useInstallPrompt } from "../lib/pwa";
+import { useInstallApp } from "../components/InstallApp";
 import { useTheme } from "../lib/theme";
 import { errMsg, useToast } from "../lib/toast";
 import type { Health, Role, User } from "../lib/types";
@@ -39,7 +39,7 @@ function AccountTab() {
   const { user, refresh, can } = useAuth();
   const toast = useToast();
   const { theme, setTheme } = useTheme();
-  const pwa = useInstallPrompt();
+  const pwa = useInstallApp();
   const [name, setName] = useState(user?.full_name ?? "");
   const [busy, setBusy] = useState("");
 
@@ -77,12 +77,18 @@ function AccountTab() {
           </div>
         </Card>
 
-        <Card icon={Download} title="Install app" subtitle="Progressive Web App" className="flex flex-1 flex-col">
+        <Card icon={Download} title="Install app" subtitle="Android app · iPhone · desktop" className="flex flex-1 flex-col">
+          {pwa.modal}
           <div className="flex flex-1 flex-col justify-center gap-3">
             {pwa.installed ? (
               <p className="text-sm"><Badge tone="green">installed</Badge> Learnix AI is running as an installed app.</p>
-            ) : pwa.available ? (
-              <div><Button icon={Download} onClick={() => void pwa.install()}>Install Learnix AI</Button></div>
+            ) : pwa.kind !== "none" ? (
+              <div className="space-y-2">
+                <Button icon={Download} onClick={() => void pwa.start()}>
+                  {pwa.kind === "apk" ? "Download Android app (APK)" : "Install Learnix AI"}
+                </Button>
+                {pwa.kind === "apk" && <p className="muted text-xs">About 2 MB · Android 7 or newer · opens full-screen like any app.</p>}
+              </div>
             ) : (
               <p className="muted text-sm leading-relaxed">
                 Use the install icon in Chrome or Edge's address bar, Android's menu → <b>Install app</b>, or Safari's Share → <b>Add to Home Screen</b>.

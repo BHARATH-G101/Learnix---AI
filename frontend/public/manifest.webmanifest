@@ -3,7 +3,7 @@
   "short_name": "Learnix",
   "description": "Self-learning AI platform: continuous knowledge acquisition, NLP, RAG assistant, machine learning and predictive analytics.",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/?app=pwa",
   "scope": "/",
   "display": "standalone",
   "display_override": [
