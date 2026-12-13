@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.serializers import document_out, entry_out
 from app.core.config import get_settings
-from app.core.paths import resolve_stored, to_stored
+from app.core.storage import delete_file, save_file
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_admin, require_analyst
 from app.db.models import Document, KnowledgeEntry, User
@@ -66,9 +66,13 @@ async def upload_documents(background: BackgroundTasks, request: Request, files:
             rejected.append({"filename": name, "error": str(exc)})
             record_activity(db, "error", f"Rejected upload '{name}': {exc}", level="warning", user_id=user.id)
             continue
-        path = s.upload_dir / f"{uuid.uuid4().hex}{Path(name).suffix.lower()}"
-        path.write_bytes(data)
-        doc = Document(title=_title(name), source_type=kind, filename=name, stored_path=to_stored(path),
+        try:
+            key = save_file(f"uploads/{uuid.uuid4().hex}{Path(name).suffix.lower()}", data, f.content_type)
+        except Exception as exc:  # e.g. R2 unreachable or wrong credentials
+            rejected.append({"filename": name, "error": f"Could not store the file: {type(exc).__name__}"})
+            record_activity(db, "error", f"Could not store upload '{name}': {exc}", level="error", user_id=user.id)
+            continue
+        doc = Document(title=_title(name), source_type=kind, filename=name, stored_path=key,
                        size_bytes=len(data), status="pending", uploaded_by=user.id)
         db.add(doc)
         db.commit()
@@ -85,11 +89,9 @@ async def upload_documents(background: BackgroundTasks, request: Request, files:
 @router.post("/acquisition/text", status_code=202)
 def add_manual_knowledge(body: ManualKnowledgeIn, background: BackgroundTasks, request: Request,
                          user: User = Depends(require_analyst), db: Session = Depends(get_db)):
-    s = get_settings()
     data = body.content.encode("utf-8")
-    path = s.upload_dir / f"{uuid.uuid4().hex}.txt"
-    path.write_bytes(data)
-    doc = Document(title=body.title.strip(), source_type="manual", filename=None, stored_path=to_stored(path),
+    key = save_file(f"uploads/{uuid.uuid4().hex}.txt", data, "text/plain; charset=utf-8")
+    doc = Document(title=body.title.strip(), source_type="manual", filename=None, stored_path=key,
                    size_bytes=len(data), status="pending", uploaded_by=user.id)
     db.add(doc)
     db.commit()
@@ -154,7 +156,7 @@ def delete_document(doc_id: int, request: Request, user: User = Depends(require_
         raise HTTPException(403, "Only the uploader or an admin can delete this document")
     title, n = doc.title, len(doc.entries)
     if doc.stored_path:
-        resolve_stored(doc.stored_path).unlink(missing_ok=True)
+        delete_file(doc.stored_path)
     db.delete(doc)
     db.commit()
     vector_store.invalidate()

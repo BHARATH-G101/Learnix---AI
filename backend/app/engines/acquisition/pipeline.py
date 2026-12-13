@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.paths import resolve_stored
+from app.core.storage import read_file
 from app.core.database import SessionLocal
 from app.db.models import Document, KnowledgeEntry
 from app.engines import vector_store
@@ -59,7 +59,7 @@ def _process(db: Session, document_id: int) -> None:
     t0 = time.perf_counter()
     try:
         _set_status(db, doc, "extracting")
-        raw = resolve_stored(doc.stored_path).read_bytes() if doc.stored_path else b""
+        raw = read_file(doc.stored_path) if doc.stored_path else b""
         text = clean_text(extract(doc.source_type if doc.source_type != "manual" else "txt", raw, doc.title))
         if len(text.split()) < 3:
             raise ExtractionError("Not enough text content to learn from (minimum 3 words)")

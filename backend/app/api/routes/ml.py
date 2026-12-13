@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.api.serializers import dataset_out, model_out, prediction_out
 from app.core.config import get_settings
-from app.core.paths import resolve_stored, to_stored
+from app.core.storage import delete_file, read_file, save_file
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_analyst
 from app.db.models import Dataset, MLModel, PredictionRun, User
@@ -27,7 +27,10 @@ router = APIRouter(prefix="/api/ml", tags=["machine-learning"])
 
 
 def _load_df(ds: Dataset) -> pd.DataFrame:
-    return read_table(resolve_stored(ds.stored_path).read_bytes(), ds.filename)
+    try:
+        return read_table(read_file(ds.stored_path), ds.filename)
+    except FileNotFoundError:
+        raise HTTPException(404, "The dataset file is missing; upload the dataset again")
 
 
 def _get_dataset(db: Session, dataset_id: int) -> Dataset:
@@ -69,9 +72,8 @@ async def upload_dataset(request: Request, file: UploadFile = File(...), name: s
         prof = profile(df)
     except Exception as exc:
         raise HTTPException(400, f"Could not read dataset: {exc}")
-    path = s.dataset_dir / f"{uuid.uuid4().hex}{Path(fname).suffix.lower()}"
-    path.write_bytes(data)
-    ds = Dataset(name=(name or Path(fname).stem)[:200], filename=fname, stored_path=to_stored(path), rows=len(df),
+    key = save_file(f"datasets/{uuid.uuid4().hex}{Path(fname).suffix.lower()}", data, file.content_type)
+    ds = Dataset(name=(name or Path(fname).stem)[:200], filename=fname, stored_path=key, rows=len(df),
                  profile=prof, uploaded_by=user.id)
     db.add(ds)
     db.commit()
@@ -94,7 +96,7 @@ def get_dataset(dataset_id: int, _: User = Depends(get_current_user), db: Sessio
 def delete_dataset(dataset_id: int, request: Request, user: User = Depends(require_analyst),
                    db: Session = Depends(get_db)):
     ds = _get_dataset(db, dataset_id)
-    resolve_stored(ds.stored_path).unlink(missing_ok=True)
+    delete_file(ds.stored_path)
     db.delete(ds)
     db.commit()
     record_audit(db, "dataset.delete", user_id=user.id, request=request, resource="dataset", resource_id=dataset_id)
@@ -110,9 +112,7 @@ def _train_and_store(db: Session, ds: Dataset, df: pd.DataFrame, user: User, tas
     db.commit()
     try:
         artifact, metrics = train(df, task, algorithm, target, features, params)
-        path = get_settings().model_dir / f"model_{m.id}.joblib"
-        save_artifact(artifact, path)
-        m.artifact_path = to_stored(path)
+        m.artifact_path = save_artifact(artifact, f"models/model_{m.id}.joblib")
         m.metrics = metrics
         m.features = metrics.get("features_used", [])
         m.training_seconds = metrics.get("training_seconds")
@@ -185,9 +185,8 @@ def train_forecast(body: ForecastTrainIn, request: Request, user: User = Depends
     db.commit()
     try:
         artifact, metrics = forecasting.train_forecast(df, body.date_column, body.target, body.horizon, body.aggregation)
-        path = get_settings().model_dir / f"model_{m.id}.joblib"
-        save_artifact(artifact, path)
-        m.artifact_path, m.metrics, m.status = to_stored(path), metrics, "ready"
+        m.artifact_path = save_artifact(artifact, f"models/model_{m.id}.joblib")
+        m.metrics, m.status = metrics, "ready"
         m.training_seconds = metrics["training_seconds"]
         db.commit()
         record_activity(db, "model_trained", f"Trained forecast model for '{body.target}' on '{ds.name}' "
@@ -222,7 +221,7 @@ def get_model(model_id: int, _: User = Depends(get_current_user), db: Session = 
 def delete_model(model_id: int, request: Request, user: User = Depends(require_analyst), db: Session = Depends(get_db)):
     m = _get_model(db, model_id)
     if m.artifact_path:
-        resolve_stored(m.artifact_path).unlink(missing_ok=True)
+        delete_file(m.artifact_path)
     db.delete(m)
     db.commit()
     record_audit(db, "model.delete", user_id=user.id, request=request, resource="ml_model", resource_id=model_id)
@@ -249,7 +248,7 @@ def predict_rows(model_id: int, body: PredictIn, user: User = Depends(get_curren
     m = _get_model(db, model_id)
     _ready(m)
     try:
-        results, summary = predict(load_artifact(resolve_stored(m.artifact_path)), pd.DataFrame(body.rows))
+        results, summary = predict(load_artifact(m.artifact_path), pd.DataFrame(body.rows))
     except TrainingError as exc:
         raise HTTPException(400, str(exc))
     run = _store_run(db, m, user, len(body.rows), results, summary)
@@ -264,7 +263,7 @@ async def predict_file(model_id: int, file: UploadFile = File(...), user: User =
     data = await file.read(get_settings().max_upload_mb * 1024 * 1024 + 1)
     try:
         df = read_table(data, file.filename or "input.csv")
-        results, summary = predict(load_artifact(resolve_stored(m.artifact_path)), df)
+        results, summary = predict(load_artifact(m.artifact_path), df)
     except (TrainingError, ValueError) as exc:
         raise HTTPException(400, str(exc))
     except Exception as exc:
@@ -280,7 +279,7 @@ def run_forecast(model_id: int, body: ForecastIn, user: User = Depends(get_curre
     if m.task != "forecast":
         raise HTTPException(400, "This model is not a forecasting model")
     t0 = time.perf_counter()
-    fc = forecasting.forecast(load_artifact(resolve_stored(m.artifact_path)), body.horizon)
+    fc = forecasting.forecast(load_artifact(m.artifact_path), body.horizon)
     summary = {"task": "forecast", "horizon": body.horizon, "rows": len(fc),
                "mean_forecast": round(sum(r["forecast"] for r in fc) / len(fc), 4),
                "uncertainty_method": "approx. 95% interval from hold-out residual std, widening with horizon",

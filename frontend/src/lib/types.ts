@@ -97,6 +97,7 @@ export interface Health {
   llm: { configured: string; active: string; model: string; anthropic_key_configured: boolean; groq_key_configured?: boolean; generative: boolean };
   ner_engine: string;
   google_signin?: boolean;
+  storage?: { backend: string; description: string; persistent: boolean };
   queue: { processing: number };
   errors_24h: number;
   disk: { free_gb: number; total_gb: number };

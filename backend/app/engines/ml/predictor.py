@@ -1,25 +1,30 @@
 """Inference with trained models, including confidence / uncertainty where justified."""
 from __future__ import annotations
 
-from pathlib import Path
+import io
 
 import joblib
 import numpy as np
 import pandas as pd
 
+from app.core.storage import cached_artifact, save_file
 from app.engines.ml.trainer import TrainingError, _json_val, prepare_frame
 
 
-def save_artifact(artifact: dict, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(artifact, path)
+def save_artifact(artifact: dict, key: str) -> str:
+    """Serialize a trained model and store it (R2 or local disk). Returns the storage key."""
+    buf = io.BytesIO()
+    joblib.dump(artifact, buf)
+    return save_file(key, buf.getvalue(), "application/octet-stream")
 
 
-def load_artifact(path: str | Path) -> dict:
-    p = Path(path)
-    if not p.exists():
+def load_artifact(stored: str | None) -> dict:
+    if not stored:
+        raise TrainingError("This model has no saved file; retrain the model")
+    try:
+        return cached_artifact(stored, lambda data: joblib.load(io.BytesIO(data)))
+    except FileNotFoundError:
         raise TrainingError("Model artifact file is missing; retrain the model")
-    return joblib.load(p)
 
 
 def predict(artifact: dict, df: pd.DataFrame, max_rows: int = 10_000) -> tuple[list[dict], dict]:

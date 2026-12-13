@@ -20,6 +20,7 @@ from app.db.models import (ActivityLog, AuditLog, Document, KnowledgeEntry, Mess
                            PredictionRun, User)
 from app.engines.embeddings import embedder_status
 from app.engines.nlp.ner import engine_name
+from app.core.storage import storage_status
 from app.engines.rag.llm import provider_status
 
 router = APIRouter(prefix="/api", tags=["insights"])
@@ -36,6 +37,7 @@ def _health(db: Session) -> dict:
     day_ago = datetime.now(timezone.utc) - timedelta(days=1)
     return {
         "google_signin": bool((s.google_client_id or "").strip()),
+        "storage": storage_status(),
         "status": "ok" if check_db() else "degraded",
         "version": __version__,
         "database": {"ok": check_db(), "dialect": db.bind.dialect.name if db.bind else "unknown",

@@ -51,6 +51,10 @@
   "tests/test_nlp.py::test_nlp_endpoint_saves_history",
   "tests/test_nlp.py::test_sentences_and_tokens",
   "tests/test_nlp.py::test_similarity_orders_related_texts",
+  "tests/test_r2_storage.py::test_app_stores_everything_in_r2",
+  "tests/test_r2_storage.py::test_files_from_before_r2_are_copied_on_first_read",
+  "tests/test_r2_storage.py::test_r2_client_requests",
+  "tests/test_r2_storage.py::test_upload_reports_storage_failure",
   "tests/test_registration_modes.py::test_anomaly_auto_uses_label_rate_or_default",
   "tests/test_registration_modes.py::test_approval_mode",
   "tests/test_registration_modes.py::test_closed_mode_and_admin_created_accounts"

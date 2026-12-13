@@ -17,7 +17,7 @@ Learnix AI is an installable web application (PWA) that keeps learning from the 
 
 ## Put it online
 
-To run Learnix AI on the internet 24/7 (Render + Supabase, free tiers) instead of on `localhost`, follow **[DEPLOY.md](DEPLOY.md)**.
+To run Learnix AI on the internet 24/7 (Render + Supabase database + Cloudflare R2 file storage, free tiers) instead of on `localhost`, follow **[DEPLOY.md](DEPLOY.md)**.
 
 ## Start here after cloning
 

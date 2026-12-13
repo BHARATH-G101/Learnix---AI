@@ -122,6 +122,7 @@ function SystemTab() {
               <Row k="Groq API key" v={h.llm.groq_key_configured ? "configured on server" : "not set"} />
               <Row k="Anthropic API key" v={h.llm.anthropic_key_configured ? "configured on server" : "not set"} />
               <Row k="Embedding model" v={`${h.embeddings.name} · ${h.embeddings.dimension} dims`} />
+              <Row k="File storage" v={h.storage ? (h.storage.backend === "r2" ? h.storage.description : "local disk (set R2_* to use Cloudflare R2)") : "-"} />
               <Row k="Google sign-in" v={h.google_signin ? "on (GOOGLE_CLIENT_ID set)" : "off - set GOOGLE_CLIENT_ID to enable"} />
               {h.embeddings.fallback_reason && <p className="rounded-lg bg-amber-500/10 p-2 text-xs text-amber-600 dark:text-amber-400">Embedding fallback: {h.embeddings.fallback_reason}</p>}
             </div>

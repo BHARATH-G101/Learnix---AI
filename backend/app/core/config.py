@@ -57,6 +57,14 @@ class Settings(BaseSettings):
     groq_model: str = "llama-3.3-70b-versatile"
     groq_base_url: str = "https://api.groq.com/openai/v1"
     ollama_base_url: str = "http://localhost:11434"
+
+    # Cloudflare R2 for uploaded files, datasets and trained models (optional; local disk when unset).
+    # Create an R2 bucket and an API token with Object Read & Write on it in the Cloudflare dashboard.
+    r2_account_id: str | None = None
+    r2_access_key_id: str | None = None
+    r2_secret_access_key: str | None = None
+    r2_bucket: str | None = None
+    r2_endpoint: str | None = None  # only for a custom endpoint, e.g. EU jurisdiction buckets
     ollama_model: str = "llama3.1"
     rag_top_k: int = 5
 
@@ -80,6 +88,11 @@ class Settings(BaseSettings):
             if v.startswith(prefix):
                 return "postgresql+psycopg://" + v[len(prefix):]
         return v
+
+    @property
+    def r2_configured(self) -> bool:
+        return all((v or "").strip() for v in (self.r2_account_id or self.r2_endpoint, self.r2_access_key_id,
+                                                self.r2_secret_access_key, self.r2_bucket))
 
     @property
     def upload_dir(self) -> Path:

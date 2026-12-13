@@ -23,6 +23,14 @@ services:
         value: auto
       - key: GOOGLE_CLIENT_ID      # optional: leave empty to hide "Sign in with Google"
         sync: false
+      - key: R2_ACCOUNT_ID         # Cloudflare R2 for uploaded files, datasets and models (you paste these)
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
       - key: FORWARDED_ALLOW_IPS   # Render's proxy sets X-Forwarded-For; needed for real visitor IPs
         value: "*"
       - key: EMBEDDING_BACKEND

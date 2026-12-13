@@ -7,6 +7,7 @@ Result: a permanent HTTPS address such as `https://learnix-ai.onrender.com` that
 |---|---|---|
 | App (website + API, built from this repository's `Dockerfile`) | [Render](https://render.com) | Free |
 | Database (accounts, knowledge, chats, models, logs) | [Supabase](https://supabase.com) PostgreSQL + pgvector | Free |
+| Uploaded files, datasets, trained models | [Cloudflare R2](https://dash.cloudflare.com/?to=/:account/r2) | Free (10 GB) |
 | AI answers (optional) | [Groq](https://console.groq.com/keys) | Free tier |
 
 Time: about 15 minutes. Every later `git push` redeploys automatically.
@@ -36,8 +37,20 @@ $env:TARGET_DATABASE_URL = "postgresql://postgres.abcdefgh:YOUR-PASSWORD@aws-0-r
 ```
 
 It prints the number of rows copied per table. The Supabase database must be empty (the script refuses otherwise).
-Uploaded original files and trained model files are not copied (Render's free plan has no permanent disk):
-knowledge stays searchable; retrain models online if you want to run predictions with them there.
+Uploaded files and trained models are copied separately into R2 (step 2b).
+
+## 2b. Cloudflare R2: storage for uploaded files (so nothing is ever lost)
+
+1. Cloudflare dashboard → **R2 Object Storage** → **Create bucket**, name it e.g. `learnix-files`
+   (location: Automatic; leave it private, no public access needed).
+2. On the R2 overview page copy your **Account ID**.
+3. **Manage R2 API Tokens** (or *API* → *Manage API tokens*) → **Create API token**:
+   permission **Object Read & Write**, apply to **Specific bucket → learnix-files** → Create.
+   Copy the **Access Key ID** and **Secret Access Key** (shown once).
+4. Put these four values into Render (step 3): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
+5. (Optional) to move the files already on your PC into the bucket, add the same four lines to your local `.env`
+   and run from the backend folder: `.\.venv\Scripts\python.exe scripts\copy_files_to_r2.py`
+   (files from before R2 are also copied automatically the first time the app reads them).
 
 ## 3. Render: create the web service
 
@@ -48,6 +61,7 @@ knowledge stays searchable; retrain models online if you want to run predictions
 3. Fill in the values it asks for:
    - `DATABASE_URL`: the Supabase connection string from step 1
    - `GROQ_API_KEY`: your Groq key (or leave empty for extractive answers)
+   - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`: from step 2b
    - `GOOGLE_CLIENT_ID`: leave empty unless you use Google sign-in
    (`SECRET_KEY` is generated automatically.)
 4. **Apply**. The first build takes about 5-8 minutes (it installs everything and builds the app).
@@ -61,7 +75,10 @@ health check path `/api/health`, and add the environment variables listed in `re
 - **Sign in** (or register: on an empty database the first account becomes admin).
 - **Settings → Users → Who can sign up**: choose *Needs approval* or *Closed* so strangers who find the link
   cannot create accounts.
-- **Settings → System** should show *database: postgresql, vector search: pgvector* and your AI engine.
+- **Settings → System** should show *database: postgresql, vector search: pgvector*, *File storage: Cloudflare R2*
+  and your AI engine.
+- **Service already created before R2 was added?** Render → your service → **Environment** → add the four `R2_*`
+  variables → Save (the app restarts and uses R2 from then on).
 - **Install on Android**: open the address in Chrome → menu → *Install app*.
 - **Google sign-in** (optional): in Google Cloud Console add `https://<your-app>.onrender.com` to
   *Authorized JavaScript origins*, then set `GOOGLE_CLIENT_ID` in Render → Environment.
@@ -76,7 +93,7 @@ Change secrets or settings in Render → your service → **Environment** (it re
 | Limit | Effect | Fix |
 |---|---|---|
 | Sleeps after 15 minutes without visitors | the next visit takes ~1 minute to wake up | Render Starter plan ($7/month) |
-| No permanent disk | uploaded original files and trained model files are lost on each redeploy (knowledge, accounts, chats and model metrics stay in Supabase) | add a Render Disk mounted at `/app/backend/data` (paid) |
+| No permanent disk | without R2, uploaded files and trained models are lost on each restart | **set the `R2_*` variables** (free); with Supabase + R2 nothing is lost |
 | 512 MB memory | fine for normal use; very large uploads or training on big datasets may be slow | larger instance |
 | Supabase free project pauses after a week of no activity | Supabase emails you; restore it from the dashboard | Supabase Pro |
 
