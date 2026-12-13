@@ -29,10 +29,10 @@ function SourceList({ m, highlight }: { m: ChatMessage; highlight: number | null
   useEffect(() => { if (highlight) setOpen(true); }, [highlight]);
   if (!m.sources.length) return null;
   return (
-    <div className="mt-3">
-      <button onClick={() => setOpen(!open)} className="muted flex items-center gap-1.5 text-xs font-semibold hover:text-brand-600 dark:hover:text-brand-400">
-        <FileText className="h-3.5 w-3.5" /> {m.sources.length} source{m.sources.length > 1 ? "s" : ""} used
-        <ChevronDown className={clsx("h-3.5 w-3.5 transition", open && "rotate-180")} />
+    <div className="mt-2">
+      <button onClick={() => setOpen(!open)} className="muted flex items-center gap-1 text-[11px] font-semibold hover:text-brand-600 dark:hover:text-brand-400">
+        <FileText className="h-3 w-3" /> {m.sources.length} source{m.sources.length > 1 ? "s" : ""}
+        <ChevronDown className={clsx("h-3 w-3 transition", open && "rotate-180")} />
       </button>
       <AnimatePresence>
         {open && (
@@ -60,6 +60,15 @@ function SourceList({ m, highlight }: { m: ChatMessage; highlight: number | null
   );
 }
 
+/** "groq:openai/gpt-oss-120b" -> "Groq · gpt-oss-120b"; extractive modes -> "Built-in". Full label stays in the tooltip. */
+function shortMode(mode: string) {
+  if (mode.startsWith("extractive")) return "Built-in";
+  const [provider, model = ""] = mode.split(/:(.*)/s);
+  const name = { groq: "Groq", gemini: "Gemini", anthropic: "Claude", ollama: "Ollama" }[provider] ?? provider;
+  const m = model.split("/").pop() ?? "";
+  return m ? `${name} · ${m}` : name;
+}
+
 function MessageBubble({ m, onFeedback }: { m: ChatMessage; onFeedback: (id: number, r: 1 | -1) => void }) {
   const [cite, setCite] = useState<number | null>(null);
   const isUser = m.role === "user";
@@ -82,14 +91,18 @@ function MessageBubble({ m, onFeedback }: { m: ChatMessage; onFeedback: (id: num
         {!isUser && !m.pending && (
           <>
             <SourceList m={m} highlight={cite} />
-            <div className="mt-2 flex items-center gap-2">
-              {m.mode && <Badge tone={m.mode.startsWith("extractive") ? "gray" : "purple"}><Sparkles className="h-3 w-3" />{m.mode}</Badge>}
-              <span className="muted text-[11px]">{timeAgo(m.created_at)}</span>
-              <div className="ml-auto flex gap-1">
+            <div className="mt-1 flex items-center gap-1.5 text-[10px] leading-none">
+              {m.mode && (
+                <span title={m.mode} className="muted inline-flex min-w-0 items-center gap-1 rounded-full bg-slate-200/60 px-1.5 py-0.5 dark:bg-white/[.06]">
+                  <Sparkles className="h-2.5 w-2.5 shrink-0" /><span className="max-w-[130px] truncate">{shortMode(m.mode)}</span>
+                </span>
+              )}
+              <span className="muted">{timeAgo(m.created_at)}</span>
+              <div className="ml-auto flex">
                 <button onClick={() => onFeedback(m.id, 1)} aria-label="Helpful"
-                        className={clsx("rounded-lg p-1.5 transition hover:bg-emerald-500/10", m.feedback === 1 ? "text-emerald-500" : "muted")}><ThumbsUp className="h-3.5 w-3.5" /></button>
+                        className={clsx("rounded-md p-1 transition hover:bg-emerald-500/10", m.feedback === 1 ? "text-emerald-500" : "muted")}><ThumbsUp className="h-3 w-3" /></button>
                 <button onClick={() => onFeedback(m.id, -1)} aria-label="Not helpful"
-                        className={clsx("rounded-lg p-1.5 transition hover:bg-rose-500/10", m.feedback === -1 ? "text-rose-500" : "muted")}><ThumbsDown className="h-3.5 w-3.5" /></button>
+                        className={clsx("rounded-md p-1 transition hover:bg-rose-500/10", m.feedback === -1 ? "text-rose-500" : "muted")}><ThumbsDown className="h-3 w-3" /></button>
               </div>
             </div>
           </>
