@@ -12,7 +12,10 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
-_connect_args = {"check_same_thread": False} if settings.is_sqlite else {}
+# SQLite: allow use from FastAPI's worker threads. PostgreSQL: no server-side prepared statements, so the
+# app also works through connection poolers such as Supabase's (PgBouncer).
+_connect_args = {"check_same_thread": False} if settings.is_sqlite else (
+    {"prepare_threshold": None} if settings.database_url.startswith("postgresql+psycopg") else {})
 engine = create_engine(settings.database_url, connect_args=_connect_args, pool_pre_ping=True)
 
 if settings.is_sqlite:

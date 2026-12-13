@@ -15,6 +15,10 @@ Learnix AI is an installable web application (PWA) that keeps learning from the 
 
 ---
 
+## Put it online
+
+To run Learnix AI on the internet 24/7 (Render + Supabase, free tiers) instead of on `localhost`, follow **[DEPLOY.md](DEPLOY.md)**.
+
 ## Start here after cloning
 
 Everything needed is in this repository. Your Python packages, JavaScript packages, built app and database are **not** stored in git (they only work on the computer that made them, and the database holds private accounts), so a one-click setup recreates them:

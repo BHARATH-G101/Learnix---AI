@@ -21,6 +21,10 @@ COPY samples/ /app/samples/
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
 RUN useradd --create-home --uid 1000 app && mkdir -p /app/backend/data && chown -R app:app /app
 USER app
+# PORT is set by hosts such as Render/Railway/Fly (default 8000). FORWARDED_ALLOW_IPS lists the proxies whose
+# X-Forwarded-For header is trusted for the visitor's IP (rate limiting, audit log); hosting platforms put
+# their own proxy in front, so "*" is right there. Keep the default when the container is reachable directly.
+ENV PORT=8000 FORWARDED_ALLOW_IPS=127.0.0.1
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--workers", "1"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT', '8000'))"
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT}\" --proxy-headers --forwarded-allow-ips \"${FORWARDED_ALLOW_IPS}\" --workers 1"]

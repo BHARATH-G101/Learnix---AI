@@ -4,7 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -67,6 +67,16 @@ class Settings(BaseSettings):
 
     # Frontend build directory to serve in production (optional)
     frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
+
+    @field_validator("database_url")
+    @classmethod
+    def _driver(cls, v: str) -> str:
+        """Accept connection strings as Supabase/Render/Heroku give them (postgres:// or postgresql://)."""
+        v = v.strip()
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
 
     @property
     def upload_dir(self) -> Path:

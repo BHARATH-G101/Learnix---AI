@@ -4,9 +4,19 @@ import tempfile
 from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="learnix-test-"))
+# Set TEST_DATABASE_URL=postgresql+psycopg://... to run the whole suite on PostgreSQL (it is wiped first).
+_PG = os.environ.get("TEST_DATABASE_URL")
+if _PG and _PG.startswith(("postgresql://", "postgres://")):
+    _PG = "postgresql+psycopg://" + _PG.split("://", 1)[1]
+if _PG:
+    from sqlalchemy import create_engine, text
+
+    with create_engine(_PG).begin() as _c:
+        _c.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+        _c.execute(text("CREATE SCHEMA public"))
 os.environ.update({
     "ENVIRONMENT": "test",
-    "DATABASE_URL": f"sqlite:///{(_TMP / 'test.db').as_posix()}",
+    "DATABASE_URL": _PG or f"sqlite:///{(_TMP / 'test.db').as_posix()}",
     "DATA_DIR": str(_TMP / "data"),
     "EMBEDDING_BACKEND": "hashing",
     "LLM_PROVIDER": "extractive",

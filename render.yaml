@@ -1,0 +1,31 @@
+# Render Blueprint for Learnix AI: one web service built from the Dockerfile.
+# The database is external (Supabase PostgreSQL). See DEPLOY.md for the step-by-step guide.
+services:
+  - type: web
+    name: learnix-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY            # long random value, generated once by Render
+        generateValue: true
+      - key: DATABASE_URL          # Supabase "Session pooler" connection string (you paste it)
+        sync: false
+      - key: GROQ_API_KEY          # https://console.groq.com/keys (you paste it)
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: LLM_PROVIDER
+        value: auto
+      - key: GOOGLE_CLIENT_ID      # optional: leave empty to hide "Sign in with Google"
+        sync: false
+      - key: FORWARDED_ALLOW_IPS   # Render's proxy sets X-Forwarded-For; needed for real visitor IPs
+        value: "*"
+      - key: EMBEDDING_BACKEND
+        value: hashing
+      - key: MAX_UPLOAD_MB
+        value: "25"
