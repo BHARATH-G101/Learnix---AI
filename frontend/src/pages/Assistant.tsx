@@ -286,7 +286,7 @@ export default function Assistant() {
   );
 
   return (
-    <div className="flex gap-4 lg:h-[calc(100dvh-7.5rem)]">
+    <div className="flex gap-4 lg:-mb-4 lg:h-[calc(100dvh-94px)]">
       {showList && (
         <aside className="card hidden w-72 shrink-0 flex-col overflow-hidden md:flex">
           <div className="border-b border-slate-200 p-3 dark:border-white/5">
