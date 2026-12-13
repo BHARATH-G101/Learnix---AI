@@ -71,8 +71,11 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _driver(cls, v: str) -> str:
-        """Accept connection strings as Supabase/Render/Heroku give them (postgres:// or postgresql://)."""
-        v = v.strip()
+        """Accept connection strings as Supabase/Render/Heroku give them (postgres:// or postgresql://).
+        Empty (e.g. a blank DATABASE_URL on a hosting dashboard) means the built-in SQLite database."""
+        v = (v or "").strip()
+        if not v:
+            return cls.model_fields["database_url"].default
         for prefix in ("postgres://", "postgresql://"):
             if v.startswith(prefix):
                 return "postgresql+psycopg://" + v[len(prefix):]
