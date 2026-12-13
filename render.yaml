@@ -15,8 +15,12 @@ services:
         generateValue: true
       - key: DATABASE_URL          # Supabase "Session pooler" connection string (you paste it)
         sync: false
-      - key: GROQ_API_KEY          # https://console.groq.com/keys (you paste it)
+      - key: GROQ_API_KEYS         # one or more Groq keys, comma-separated (you paste them)
         sync: false
+      - key: GEMINI_API_KEYS       # one or more Gemini keys, comma-separated (you paste them)
+        sync: false
+      - key: LLM_ORDER
+        value: groq,gemini,anthropic,ollama
       - key: GROQ_MODEL
         value: llama-3.3-70b-versatile
       - key: LLM_PROVIDER

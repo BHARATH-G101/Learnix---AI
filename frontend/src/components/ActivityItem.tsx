@@ -43,7 +43,7 @@ export function HealthPanel({ h }: { h: Health }) {
     { label: "Embeddings", value: `${h.embeddings.name} (${h.embeddings.dimension}d)`, ok: true,
       note: h.embeddings.semantic ? "Neural semantic embeddings" : "Lexical hashing embeddings - install sentence-transformers for semantic search" },
     { label: "Answer engine", value: h.llm.generative ? `${h.llm.active}: ${h.llm.model}` : "Extractive QA (no LLM configured)", ok: h.llm.generative ? true : null,
-      note: h.llm.generative ? undefined : "Add GROQ_API_KEY (or Anthropic / Ollama) in .env for generative answers" },
+      note: h.llm.generative ? undefined : "Add GROQ_API_KEYS or GEMINI_API_KEYS in .env for generative answers" },
     { label: "NER engine", value: h.ner_engine, ok: true },
     { label: "Processing queue", value: `${h.queue.processing} document(s)`, ok: true },
     { label: "Errors (24h)", value: String(h.errors_24h), ok: h.errors_24h === 0 ? true : null },

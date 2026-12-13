@@ -94,7 +94,8 @@ export interface Health {
   version: string;
   database: { ok: boolean; dialect: string; vector_search: string };
   embeddings: { name: string; dimension: number; semantic: boolean; fallback_reason: string | null };
-  llm: { configured: string; active: string; model: string; anthropic_key_configured: boolean; groq_key_configured?: boolean; generative: boolean };
+  llm: { configured: string; active: string; model: string; anthropic_key_configured: boolean; groq_key_configured?: boolean; gemini_key_configured?: boolean; generative: boolean;
+    chain?: string[]; keys?: Record<string, { keys: number; ready: number; resting: { key: string; reason: string; seconds_left: number }[] }> };
   ner_engine: string;
   google_signin?: boolean;
   storage?: { backend: string; description: string; persistent: boolean };

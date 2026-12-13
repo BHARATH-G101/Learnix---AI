@@ -52,10 +52,20 @@ class Settings(BaseSettings):
     llm_provider: str = "auto"
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-opus-5-5"
+    # Order to try AI providers when LLM_PROVIDER=auto (only those with keys are used).
+    llm_order: str = "anthropic,groq,gemini,ollama"
+    # Several keys per provider are allowed: comma-separated in *_API_KEYS (used in turn, with failover).
+    anthropic_api_keys: str | None = None
     # Groq (fast hosted open models, OpenAI-compatible API): https://console.groq.com/keys
+    groq_api_keys: str | None = None
     groq_api_key: str | None = None
     groq_model: str = "llama-3.3-70b-versatile"
     groq_base_url: str = "https://api.groq.com/openai/v1"
+    # Google Gemini: https://aistudio.google.com/apikey
+    gemini_api_keys: str | None = None
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     ollama_base_url: str = "http://localhost:11434"
 
     # Cloudflare R2 for uploaded files, datasets and trained models (optional; local disk when unset).

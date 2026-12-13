@@ -1,4 +1,4 @@
-"""Answer generation providers: Anthropic Claude, Groq, local Ollama, or built-in extractive answering."""
+"""Answer generation: Anthropic Claude, Groq, Google Gemini or local Ollama (several keys each, with fallback), or built-in extractive answering."""
 from __future__ import annotations
 
 import logging
@@ -12,6 +12,9 @@ import numpy as np
 from app.core.config import get_settings
 from app.engines.embeddings import get_embedder
 from app.engines.nlp.text import split_sentences
+from app.engines.rag.keypool import (
+    KeyAuthError, KeyRateLimited, KeyTransient, RequestRejected, get_pool, reset_pools, retry_after_seconds, split_keys,
+)
 from app.engines.rag.retriever import keyword_overlap
 
 log = logging.getLogger("learnix.llm")
@@ -29,14 +32,29 @@ class LLMError(RuntimeError):
     pass
 
 
-def _anthropic_key() -> str | None:
-    s = get_settings()
-    return s.anthropic_api_key or os.environ.get("ANTHROPIC_API_KEY")
+reset_key_pools = reset_pools  # forget resting keys (used after changing keys, and by tests)
 
 
-def _groq_key() -> str | None:
+def provider_keys(provider: str) -> list[str]:
+    """All keys configured for a provider: the *_API_KEYS list plus the single *_API_KEY (for older .env files)."""
     s = get_settings()
-    return (s.groq_api_key or os.environ.get("GROQ_API_KEY") or "").strip() or None
+    if provider == "groq":
+        return split_keys(s.groq_api_keys, s.groq_api_key, os.environ.get("GROQ_API_KEY"))
+    if provider == "gemini":
+        return split_keys(s.gemini_api_keys, s.gemini_api_key, os.environ.get("GEMINI_API_KEY"))
+    if provider == "anthropic":
+        return split_keys(s.anthropic_api_keys, s.anthropic_api_key, os.environ.get("ANTHROPIC_API_KEY"))
+    return []
+
+
+def _anthropic_key() -> str | None:  # kept for compatibility
+    keys = provider_keys("anthropic")
+    return keys[0] if keys else None
+
+
+def _groq_key() -> str | None:  # kept for compatibility
+    keys = provider_keys("groq")
+    return keys[0] if keys else None
 
 
 _ollama_cache: dict = {"t": 0.0, "ok": False}
@@ -56,30 +74,56 @@ def ollama_available() -> bool:
     return ok
 
 
+KEYED = ("anthropic", "groq", "gemini")
+KNOWN = KEYED + ("ollama",)
+
+
+def provider_chain() -> list[str]:
+    """Providers to try, in order. LLM_PROVIDER=auto uses LLM_ORDER (default anthropic,groq,gemini,ollama),
+    keeping only providers that have keys (or a reachable Ollama). A named provider is used alone."""
+    s = get_settings()
+    p = (s.llm_provider or "auto").strip().lower()
+    if p == "extractive":
+        return []
+    names = [p] if p != "auto" else [x.strip().lower() for x in (s.llm_order or "").split(",") if x.strip()]
+    chain = []
+    for name in names:
+        if name not in KNOWN or name in chain:
+            continue
+        if name in KEYED and not provider_keys(name):
+            continue
+        if name == "ollama" and p == "auto" and not ollama_available():
+            continue
+        chain.append(name)
+    return chain
+
+
 def active_provider() -> str:
-    p = get_settings().llm_provider.lower()
-    if p == "auto":
-        if _anthropic_key():
-            return "anthropic"
-        if _groq_key():
-            return "groq"
-        if ollama_available():
-            return "ollama"
-        return "extractive"
-    return p
+    chain = provider_chain()
+    return chain[0] if chain else "extractive"
+
+
+def _model_for(provider: str) -> str:
+    s = get_settings()
+    return {"anthropic": s.anthropic_model, "groq": _groq_model_in_use(), "gemini": _gemini_model_in_use(),
+            "ollama": s.ollama_model}.get(provider, "built-in extractive QA")
 
 
 def provider_status() -> dict:
     s = get_settings()
-    p = active_provider()
-    model = {"anthropic": s.anthropic_model, "groq": _groq_model_in_use(), "ollama": s.ollama_model}.get(p, "built-in extractive QA")
+    chain = provider_chain()
+    p = chain[0] if chain else "extractive"
+    keys = {name: get_pool(name, provider_keys(name)).status() for name in KEYED if provider_keys(name)}
     return {
         "configured": s.llm_provider,
         "active": p,
-        "model": model,
-        "anthropic_key_configured": bool(_anthropic_key()),
-        "groq_key_configured": bool(_groq_key()),
-        "generative": p in ("anthropic", "groq", "ollama"),
+        "model": _model_for(p),
+        "chain": chain,
+        "keys": keys,  # counts and labels like "#2 ...ab12" only - never key values
+        "anthropic_key_configured": bool(provider_keys("anthropic")),
+        "groq_key_configured": bool(provider_keys("groq")),
+        "gemini_key_configured": bool(provider_keys("gemini")),
+        "generative": p != "extractive",
     }
 
 
@@ -89,11 +133,11 @@ def format_context(sources: list[dict]) -> str:
     return "\n\n".join(f"[{s['rank']}] {s['title']} (category: {s['category']})\n{s['full_text']}" for s in sources)
 
 
-def generate_anthropic(question: str, history: list[tuple[str, str]], sources: list[dict]) -> str:
+def generate_anthropic(question: str, history: list[tuple[str, str]], sources: list[dict], api_key: str | None = None) -> str:
     import anthropic
 
     s = get_settings()
-    client = anthropic.Anthropic(api_key=_anthropic_key())
+    client = anthropic.Anthropic(api_key=api_key or _anthropic_key())
     messages = [{"role": r, "content": c} for r, c in history[-8:]]
     messages.append({
         "role": "user",
@@ -120,10 +164,44 @@ def generate_anthropic(question: str, history: list[tuple[str, str]], sources: l
     return text
 
 
+def _messages(question: str, history: list[tuple[str, str]], sources: list[dict]) -> list[dict]:
+    msgs = [{"role": "system", "content": SYSTEM_PROMPT}]
+    msgs += [{"role": r, "content": c} for r, c in history[-8:]]
+    msgs.append({"role": "user", "content": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}"})
+    return msgs
+
+
+def _raise_for(r: httpx.Response, provider: str, auth_words: tuple[str, ...] = ()) -> None:
+    """Turn an HTTP error into the key-pool error that tells the pool what to do next."""
+    if r.status_code == 200:
+        return
+    try:
+        body = r.json()
+    except ValueError:
+        body = {}
+    text = r.text[:300]
+    if r.status_code in (401, 403) or any(w in text for w in auth_words):
+        raise KeyAuthError(f"{provider} rejected the key (HTTP {r.status_code})")
+    if r.status_code == 429:
+        raise KeyRateLimited(f"{provider} rate limit", retry_after_seconds(r.headers, body))
+    if r.status_code >= 500 or r.status_code == 408:
+        raise KeyTransient(f"{provider} HTTP {r.status_code}")
+    raise RequestRejected(f"{provider} returned HTTP {r.status_code}: {text[:200]}")
+
+
+def _call_transient(fn):
+    """Network problems count as temporary errors for the key being used."""
+    try:
+        return fn()
+    except httpx.HTTPError as exc:
+        raise KeyTransient(type(exc).__name__) from exc
+
+
 # ---------------------------------------------------------------- Groq
 _groq_model_override: dict = {"model": None}
 _GROQ_PREFERRED = ("llama-3.3-70b", "llama-4", "gpt-oss-120b", "llama", "qwen", "gpt-oss", "kimi", "deepseek", "mixtral", "gemma")
 _GROQ_NOT_CHAT = ("whisper", "tts", "guard", "playai", "distil", "embed", "vision-preview", "compound")
+_GROQ_RETIRED = ("model_not_found", "decommissioned", "does not exist", "model_decommissioned")
 
 
 def _groq_model_in_use() -> str:
@@ -145,37 +223,120 @@ def _groq_pick_model(headers: dict) -> str | None:
     return chat[0] if chat else None
 
 
-def generate_groq(question: str, history: list[tuple[str, str]], sources: list[dict]) -> str:
+def _groq_with_key(key: str, messages: list[dict]) -> str:
     s = get_settings()
-    key = _groq_key()
-    if not key:
-        raise LLMError("GROQ_API_KEY is not set")
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-    messages += [{"role": r, "content": c} for r, c in history[-8:]]
-    messages.append({"role": "user", "content": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}"})
 
     def call(model: str) -> httpx.Response:
-        return httpx.post(f"{s.groq_base_url}/chat/completions", headers=headers, timeout=120,
-                          json={"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 1500})
+        return _call_transient(lambda: httpx.post(
+            f"{s.groq_base_url}/chat/completions", headers=headers, timeout=120,
+            json={"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 1500}))
 
     r = call(_groq_model_in_use())
-    if r.status_code in (400, 404) and any(w in r.text for w in ("model_not_found", "decommissioned", "does not exist", "model_decommissioned")):
+    if r.status_code in (400, 404) and any(w in r.text for w in _GROQ_RETIRED):
         replacement = _groq_pick_model(headers)
         if replacement:
             log.warning("Groq model %s is unavailable; using %s instead (set GROQ_MODEL to choose)", _groq_model_in_use(), replacement)
             _groq_model_override["model"] = replacement
             r = call(replacement)
-    if r.status_code == 401:
-        raise LLMError("Groq rejected the API key (check GROQ_API_KEY)")
-    if r.status_code == 429:
-        raise LLMError("Groq rate limit reached; try again shortly")
-    if r.status_code != 200:
-        raise LLMError(f"Groq returned HTTP {r.status_code}: {r.text[:200]}")
+    _raise_for(r, "Groq", ("invalid_api_key", "Invalid API Key"))
     choices = r.json().get("choices") or [{}]
     text = ((choices[0].get("message") or {}).get("content") or "").strip()
     if not text:
-        raise LLMError("Empty response from Groq")
+        raise KeyTransient("empty response from Groq")
+    return text
+
+
+def generate_groq(question: str, history: list[tuple[str, str]], sources: list[dict]) -> str:
+    keys = provider_keys("groq")
+    if not keys:
+        raise LLMError("No Groq key set (GROQ_API_KEYS)")
+    msgs = _messages(question, history, sources)
+    text, _ = get_pool("groq", keys).run(lambda k: _groq_with_key(k, msgs))
+    return text
+
+
+# ---------------------------------------------------------------- Google Gemini
+_gemini_model_override: dict = {"model": None}
+_GEMINI_PREFERRED = ("2.5-flash", "flash", "pro")
+
+
+def _gemini_model_in_use() -> str:
+    return _gemini_model_override["model"] or get_settings().gemini_model
+
+
+def _gemini_pick_model(key: str) -> str | None:
+    """If the configured Gemini model is not available, choose a current one that can generate text."""
+    s = get_settings()
+    r = httpx.get(f"{s.gemini_base_url}/models", headers={"x-goog-api-key": key}, timeout=15, params={"pageSize": 200})
+    if r.status_code != 200:
+        return None
+    names = [m.get("name", "").removeprefix("models/") for m in r.json().get("models", [])
+             if "generateContent" in (m.get("supportedGenerationMethods") or [])]
+    names = [n for n in names if n.startswith("gemini") and not any(x in n for x in ("embedding", "image", "tts", "audio", "live"))]
+    for pref in _GEMINI_PREFERRED:
+        for n in names:
+            if pref in n and "lite" not in n:
+                return n
+    return names[0] if names else None
+
+
+def _gemini_with_key(key: str, question: str, history: list[tuple[str, str]], sources: list[dict]) -> str:
+    s = get_settings()
+    contents = [{"role": "model" if r == "assistant" else "user", "parts": [{"text": c}]} for r, c in history[-8:]]
+    contents.append({"role": "user", "parts": [{"text": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}"}]})
+    body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": contents,
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1500}}
+    headers = {"x-goog-api-key": key, "Content-Type": "application/json"}  # header, so the key never appears in URLs
+
+    def call(model: str) -> httpx.Response:
+        return _call_transient(lambda: httpx.post(f"{s.gemini_base_url}/models/{model}:generateContent",
+                                                  headers=headers, json=body, timeout=120))
+
+    r = call(_gemini_model_in_use())
+    if r.status_code == 404:
+        replacement = _gemini_pick_model(key)
+        if replacement:
+            log.warning("Gemini model %s is unavailable; using %s instead (set GEMINI_MODEL to choose)", _gemini_model_in_use(), replacement)
+            _gemini_model_override["model"] = replacement
+            r = call(replacement)
+    _raise_for(r, "Gemini", ("API_KEY_INVALID", "API key not valid", "API key expired"))
+    data = r.json()
+    cands = data.get("candidates") or []
+    if not cands:
+        reason = (data.get("promptFeedback") or {}).get("blockReason", "no answer")
+        raise RequestRejected(f"Gemini returned no answer ({reason})")
+    text = "".join(p.get("text", "") for p in (cands[0].get("content") or {}).get("parts", [])).strip()
+    if not text:
+        raise RequestRejected(f"Gemini returned no text (finishReason {cands[0].get('finishReason')})")
+    return text
+
+
+def generate_gemini(question: str, history: list[tuple[str, str]], sources: list[dict]) -> str:
+    keys = provider_keys("gemini")
+    if not keys:
+        raise LLMError("No Gemini key set (GEMINI_API_KEYS)")
+    text, _ = get_pool("gemini", keys).run(lambda k: _gemini_with_key(k, question, history, sources))
+    return text
+
+
+# ---------------------------------------------------------------- Anthropic through the key pool
+def _anthropic_pooled(question: str, history: list[tuple[str, str]], sources: list[dict]) -> str:
+    import anthropic
+
+    def one(key: str) -> str:
+        try:
+            return generate_anthropic(question, history, sources, api_key=key)
+        except anthropic.AuthenticationError as exc:
+            raise KeyAuthError("Anthropic rejected the key") from exc
+        except anthropic.PermissionDeniedError as exc:
+            raise KeyAuthError("Anthropic denied the key") from exc
+        except anthropic.RateLimitError as exc:
+            raise KeyRateLimited("Anthropic rate limit") from exc
+        except (anthropic.APIConnectionError, anthropic.InternalServerError) as exc:
+            raise KeyTransient(type(exc).__name__) from exc
+
+    text, _ = get_pool("anthropic", provider_keys("anthropic")).run(one)
     return text
 
 
@@ -233,25 +394,24 @@ def generate_extractive(question: str, history: list[tuple[str, str]], sources: 
         chosen_vecs.append(v)
     lines = [f"- {sent} [{rank}]" for _, sent, rank in chosen]
     return "Here is what the knowledge base says:\n\n" + "\n".join(lines) + (
-        "\n\n_Answer assembled from the most relevant passages (extractive mode). Add GROQ_API_KEY (or an Anthropic "
-        "key, or a local Ollama model) in `.env` for fully generative answers._"
+        "\n\n_Answer assembled from the most relevant passages (extractive mode). Add Groq or Gemini keys "
+        "(GROQ_API_KEYS / GEMINI_API_KEYS) in `.env` for fully generative answers._"
     )
 
 
 def generate(question: str, history: list[tuple[str, str]], sources: list[dict]) -> tuple[str, str]:
-    """Returns (answer, mode)."""
-    s = get_settings()
-    provider = active_provider()
-    try:
-        if provider == "anthropic":
-            return generate_anthropic(question, history, sources), f"anthropic:{s.anthropic_model}"
-        if provider == "groq":
-            answer = generate_groq(question, history, sources)
-            return answer, f"groq:{_groq_model_in_use()}"
-        if provider == "ollama":
-            return generate_ollama(question, history, sources), f"ollama:{s.ollama_model}"
-    except Exception as exc:  # network errors, auth errors, refusals...
-        log.warning("LLM provider %s failed, falling back to extractive: %s", provider, exc)
-        answer = generate_extractive(question, history, sources)
-        return answer, f"extractive (fallback: {provider} unavailable - {type(exc).__name__})"
-    return generate_extractive(question, history, sources), "extractive"
+    """Returns (answer, mode). Tries each provider in the chain (each with all its keys), then extractive."""
+    chain = provider_chain()
+    runners = {"anthropic": _anthropic_pooled, "groq": generate_groq, "gemini": generate_gemini, "ollama": generate_ollama}
+    failed: list[str] = []
+    for provider in chain:
+        try:
+            answer = runners[provider](question, history, sources)
+            return answer, f"{provider}:{_model_for(provider)}"
+        except Exception as exc:  # every key exhausted, network down, refusal...
+            log.warning("LLM provider %s failed: %s", provider, exc)
+            failed.append(provider)
+    answer = generate_extractive(question, history, sources)
+    if failed:
+        return answer, f"extractive (fallback: {', '.join(failed)} unavailable)"
+    return answer, "extractive"

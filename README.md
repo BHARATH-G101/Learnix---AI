@@ -153,7 +153,7 @@ Generate a secret key: `python -c "import secrets; print(secrets.token_urlsafe(4
 The assistant always retrieves relevant knowledge first, then writes the answer with one of these engines (`LLM_PROVIDER=auto` picks the first available):
 
 1. **Anthropic Claude** (best quality). Set `ANTHROPIC_API_KEY` in `.env` and restart the backend. Get a key from the Claude Console (console.anthropic.com). The model is told to answer only from the retrieved sources and cite them as [1], [2], …
-2. **Groq** (fast hosted open models, free tier). Create a key at https://console.groq.com/keys and put it in `.env`:
+2. **Groq** and **Google Gemini** (free tiers; several keys each, e.g. from different accounts, as comma-separated `GROQ_API_KEYS` / `GEMINI_API_KEYS`: keys are used in turn, a rate-limited key rests while the next one answers, an invalid key is skipped, and if all Groq keys are exhausted Gemini answers - order set by `LLM_ORDER`). Groq: Create a key at https://console.groq.com/keys and put it in `.env`:
    `GROQ_API_KEY=gsk_...`. Choose the model with `GROQ_MODEL` (default `llama-3.3-70b-versatile`); if Groq retires that model, Learnix automatically switches to a current one and logs which.
 3. **Ollama** (local, open-source, free, private). Install from https://ollama.com, run `ollama pull llama3.1`, keep Ollama running; Learnix detects it at `OLLAMA_BASE_URL`.
 4. **Built-in extractive QA** (no setup, fully offline). Selects the most relevant sentences from the sources and cites them. It does not compose new prose, and the UI labels these answers as *extractive*.

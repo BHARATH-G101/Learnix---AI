@@ -119,8 +119,16 @@ function SystemTab() {
             <div className="space-y-3 text-sm">
               <Row k="LLM provider setting" v={h.llm.configured} />
               <Row k="Active answer engine" v={h.llm.generative ? `${h.llm.active} (${h.llm.model})` : "Built-in extractive QA"} />
-              <Row k="Groq API key" v={h.llm.groq_key_configured ? "configured on server" : "not set"} />
-              <Row k="Anthropic API key" v={h.llm.anthropic_key_configured ? "configured on server" : "not set"} />
+              <Row k="Fallback order" v={[...(h.llm.chain ?? []), "built-in"].map((p) => PROVIDER_NAMES[p] ?? p).join(" -> ")} />
+              {(["groq", "gemini", "anthropic"] as const).map((p) => {
+                const k = h.llm.keys?.[p];
+                return <Row key={p} k={`${PROVIDER_NAMES[p]} keys`} v={k ? `${k.keys} key${k.keys > 1 ? "s" : ""}, ${k.ready} ready` : "not set"} />;
+              })}
+              {Object.entries(h.llm.keys ?? {}).flatMap(([p, k]) => k.resting.map((r) => (
+                <p key={p + r.key} className="rounded-lg bg-amber-500/10 p-2 text-xs text-amber-600 dark:text-amber-400">
+                  {PROVIDER_NAMES[p] ?? p} key {r.key} is resting ({r.reason}); retried in about {r.seconds_left}s.
+                </p>
+              )))}
               <Row k="Embedding model" v={`${h.embeddings.name} · ${h.embeddings.dimension} dims`} />
               <Row k="File storage" v={h.storage ? (h.storage.backend === "r2" ? h.storage.description : "local disk (set R2_* to use Cloudflare R2)") : "-"} />
               <Row k="Google sign-in" v={h.google_signin ? "on (GOOGLE_CLIENT_ID set)" : "off - set GOOGLE_CLIENT_ID to enable"} />
@@ -128,7 +136,7 @@ function SystemTab() {
             </div>
           )}
           <p className="muted mt-4 text-xs">
-            Set <code>LLM_PROVIDER</code>, <code>GROQ_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>GOOGLE_CLIENT_ID</code>, <code>OLLAMA_BASE_URL</code> / <code>OLLAMA_MODEL</code> and <code>EMBEDDING_BACKEND</code> in the server's <code>.env</code> file, then restart the API. See README for details.
+            Set <code>GROQ_API_KEYS</code> / <code>GEMINI_API_KEYS</code> (several keys, comma-separated), <code>LLM_ORDER</code>, <code>LLM_PROVIDER</code>, <code>ANTHROPIC_API_KEY</code>, <code>GOOGLE_CLIENT_ID</code>, <code>OLLAMA_BASE_URL</code> / <code>OLLAMA_MODEL</code> and <code>EMBEDDING_BACKEND</code> in the server's <code>.env</code> file, then restart the API. See README for details.
           </p>
         </Card>
         {can("admin") && (
@@ -365,6 +373,8 @@ function UsersTab() {
     </div>
   );
 }
+
+const PROVIDER_NAMES: Record<string, string> = { groq: "Groq", gemini: "Gemini", anthropic: "Anthropic", ollama: "Ollama", "built-in": "built-in" };
 
 type SignupMode = "open" | "approval" | "closed";
 const SIGNUP_LABEL: Record<SignupMode, string> = { open: "Open", approval: "Needs approval", closed: "Closed" };
