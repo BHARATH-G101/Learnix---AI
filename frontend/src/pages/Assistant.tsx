@@ -1,6 +1,7 @@
+import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, ChevronDown, FileText, MessageSquarePlus, PanelLeft, Pencil, Send, Sparkles, ThumbsDown, ThumbsUp, Trash2, User } from "lucide-react";
+import { AlertCircle, Bot, CheckCircle2, ChevronDown, FileText, Loader2, MessageSquarePlus, PanelLeft, Paperclip, Pencil, Send, Sparkles, ThumbsDown, ThumbsUp, Trash2, User, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Markdown } from "../components/Markdown";
@@ -10,8 +11,11 @@ import { api } from "../lib/api";
 import { timeAgo } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { errMsg, useToast } from "../lib/toast";
-import type { ChatMessage, Conversation } from "../lib/types";
+import type { ChatMessage, Conversation, Doc } from "../lib/types";
+import { useAuth } from "../lib/auth";
 import { Select } from "../components/Select";
+
+const CHAT_ACCEPT = ".pdf,.docx,.txt,.md,.csv,.json";
 
 const SUGGESTIONS = [
   "Summarise what the knowledge base says about machine learning evaluation",
@@ -95,7 +99,20 @@ function MessageBubble({ m, onFeedback }: { m: ChatMessage; onFeedback: (id: num
   );
 }
 
+function useIsPhone() {
+  const q = "(max-width: 1023px)";
+  const [m, setM] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return m;
+}
+
 export default function Assistant() {
+  const isPhone = useIsPhone();
   const { conversationId } = useParams();
   const convId = conversationId ? Number(conversationId) : null;
   const navigate = useNavigate();
@@ -105,6 +122,37 @@ export default function Assistant() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingConv, setLoadingConv] = useState(false);
   const [input, setInput] = useState("");
+  // Files added from the chat bar go into the knowledge base (same pipeline as Knowledge Acquisition).
+  const { user } = useAuth();
+  const canUpload = user?.role !== "viewer";
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [atts, setAtts] = useState<{ id: number; name: string; status: string; error?: string | null }[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const attach = async (list: FileList | null) => {
+    const files = Array.from(list ?? []).filter((f) => CHAT_ACCEPT.split(",").some((x) => f.name.toLowerCase().endsWith(x)));
+    if (!files.length) { if (list?.length) toast.error("Unsupported file", "Use PDF, DOCX, TXT, MD, CSV or JSON."); return; }
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      files.slice(0, 10).forEach((f) => fd.append("files", f));
+      const r = await api.upload<{ accepted: Doc[]; rejected: { filename: string; error: string }[] }>("/acquisition/upload", fd);
+      setAtts((prev) => [...prev, ...r.accepted.map((d) => ({ id: d.id, name: d.filename ?? d.title, status: d.status }))]);
+      r.rejected.forEach((x) => toast.error(`Couldn't add ${x.filename}`, x.error));
+    } catch (e) { toast.error("Upload failed", errMsg(e)); } finally { setUploading(false); }
+  };
+  // Follow processing until each file is learned (or fails).
+  useEffect(() => {
+    const pending = atts.filter((a) => a.status === "pending" || a.status === "processing");
+    if (!pending.length) return;
+    const timer = setTimeout(async () => {
+      const updates = await Promise.all(pending.map((a) => api.get<Doc>(`/documents/${a.id}`).catch(() => null)));
+      setAtts((prev) => prev.map((a) => {
+        const u = updates.find((d) => d?.id === a.id);
+        return u ? { ...a, status: u.status, error: u.error } : a;
+      }));
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [atts]);
   const [category, setCategory] = useState("");
   const [sending, setSending] = useState(false);
   const [showList, setShowList] = useState(true);
@@ -180,8 +228,52 @@ export default function Assistant() {
     } catch (e) { toast.error("Rename failed", errMsg(e)); }
   };
 
+  // Chat bar - phones: floats just above the bottom tabs (portal, so page animations can't move it); web: pinned to the panel bottom.
+  const chatBar = (
+        <form onSubmit={onSubmit}
+              className="fixed inset-x-0 bottom-[calc(59px+env(safe-area-inset-bottom,0px))] z-20 px-3 lg:static lg:z-auto lg:border-t lg:border-slate-200 lg:p-4 lg:dark:border-white/5">
+          {atts.length > 0 && (
+            <div className="mx-auto mb-2 flex max-w-3xl flex-wrap gap-1.5 lg:max-w-none">
+              {atts.map((a) => (
+                <span key={a.id} className={clsx("inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs shadow-soft",
+                  "border-white/80 bg-[#FBF8EE] dark:border-white/10 dark:bg-[#141414]")}>
+                  {a.status === "completed" ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                    : a.status === "failed" ? <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-500" />
+                    : a.status === "duplicate" ? <FileText className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+                    : <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-600" />}
+                  <span className="max-w-[140px] truncate font-medium sm:max-w-[220px]">{a.name}</span>
+                  <span className="muted shrink-0">{a.status === "completed" ? "ready - ask about it" : a.status === "failed" ? "failed" : a.status === "duplicate" ? "already learned" : "learning..."}</span>
+                  <button type="button" className="muted -mr-1 rounded-full p-0.5 hover:text-rose-500" aria-label={`Remove ${a.name}`}
+                          onClick={() => setAtts((prev) => prev.filter((x) => x.id !== a.id))}><X className="h-3 w-3" /></button>
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-[22px] border border-white/80 bg-[#FBF8EE] p-1.5 pl-1.5 shadow-[0_8px_28px_rgba(120,90,10,.18)] focus-within:ring-4 focus-within:ring-brand-500/20 dark:border-white/10 dark:bg-[#141414] dark:shadow-[0_8px_28px_rgba(0,0,0,.6)] lg:max-w-none lg:shadow-soft lg:dark:shadow-none">
+            {canUpload && (
+              <>
+                <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-brand-500/15 hover:text-brand-700 disabled:opacity-60 dark:text-navy-300 dark:hover:text-brand-400"
+                        aria-label="Upload a file to learn from" title="Upload PDF, DOCX, TXT, MD, CSV or JSON">
+                  {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Paperclip className="h-5 w-5" />}
+                </button>
+                <input ref={fileRef} type="file" multiple accept={CHAT_ACCEPT} className="hidden"
+                       onChange={(e) => { void attach(e.target.files); e.target.value = ""; }} />
+              </>
+            )}
+            <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey} rows={1} maxLength={8000}
+                      placeholder="Ask Learnix AI anything..."
+                      className="max-h-40 min-h-[40px] min-w-0 flex-1 resize-none bg-transparent py-2.5 text-sm leading-5 outline-none placeholder:truncate" aria-label="Message" />
+            <button type="submit" disabled={!input.trim() || sending} className="btn-primary h-10 w-10 shrink-0 !p-0" aria-label="Send">
+              <Send className="h-4 w-4" />
+            </button>
+          </div>
+          <p className="muted mt-1.5 hidden text-center text-[11px] lg:block">Enter to send · Shift+Enter for a new line</p>
+        </form>
+  );
+
   return (
-    <div className="flex h-[calc(100vh-7.5rem)] gap-4">
+    <div className="flex gap-4 lg:h-[calc(100dvh-7.5rem)]">
       {showList && (
         <aside className="card hidden w-72 shrink-0 flex-col overflow-hidden md:flex">
           <div className="border-b border-slate-200 p-3 dark:border-white/5">
@@ -204,7 +296,7 @@ export default function Assistant() {
         </aside>
       )}
 
-      <section className="card flex min-w-0 flex-1 flex-col overflow-hidden">
+      <section className="card flex min-h-[calc(100dvh-9rem)] min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-hidden">
         <header className="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/5">
           <button className="btn-ghost hidden !p-2 md:inline-flex" onClick={() => setShowList(!showList)} aria-label="Toggle conversation list"><PanelLeft className="h-4 w-4" /></button>
           <Bot className="h-5 w-5 text-brand-600 dark:text-brand-400" />
@@ -218,7 +310,7 @@ export default function Assistant() {
           </Select>
         </header>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-4 py-6 sm:px-8">
+        <div className="flex-1 space-y-6 px-4 pb-28 pt-6 sm:px-8 lg:overflow-y-auto lg:pb-6">
           {loadingConv ? <Spinner label="Loading conversation..." /> : messages.length === 0 ? (
             <EmptyState icon={Bot} title="Ask Learnix AI anything"
                         description="I search everything you've taught me, use the most relevant passages to answer, and show you exactly which sources I used."
@@ -236,16 +328,7 @@ export default function Assistant() {
           <div ref={endRef} />
         </div>
 
-        <form onSubmit={onSubmit} className="border-t border-slate-200 p-3 dark:border-white/5 sm:p-4">
-          <div className="flex items-end gap-2 glass rounded-[22px] p-2 focus-within:ring-4 focus-within:ring-brand-500/20">
-            <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey} rows={1} maxLength={8000}
-                      placeholder="Ask a question... (Enter to send, Shift+Enter for a new line)"
-                      className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none" aria-label="Message" />
-            <button type="submit" disabled={!input.trim() || sending} className="btn-primary !px-3" aria-label="Send">
-              <Send className="h-4 w-4" />
-            </button>
-          </div>
-        </form>
+        {isPhone ? createPortal(chatBar, document.body) : chatBar}
       </section>
 
       <Modal open={!!rename} onClose={() => setRename(null)} title="Rename conversation"
