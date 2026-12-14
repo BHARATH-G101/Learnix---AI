@@ -1,6 +1,7 @@
 """Answer generation: Anthropic Claude, Groq, Google Gemini or local Ollama (several keys each, with fallback), or built-in extractive answering."""
 from __future__ import annotations
 
+import contextvars
 import logging
 import os
 import re
@@ -34,7 +35,16 @@ SYSTEM_PROMPT = (
     "only if it helps.\n"
     "- Formatting: short paragraphs; simple bullet or numbered lists when listing steps or points; **bold** only for a few "
     "key terms; at most a few short headings written as '### Heading'. Do not use horizontal rules (---), tables unless "
-    "the user asks for one, ASCII art, decorative symbols or lines (####, ****, ||||, ////, \\\\), emojis, or LaTeX.\n"
+    "the user asks for one, ASCII art or text drawings, decorative symbols or lines (####, ****, ||||, ////, \\\\), emojis, or LaTeX.\n"
+    "- Visuals: when a process, workflow, hierarchy, timeline or relationship is clearer as a picture, or the user asks for "
+    "a diagram, flowchart, mind map or timeline, add ONE diagram in a ```mermaid code block (flowchart TD, "
+    "sequenceDiagram, mindmap, timeline or pie). Keep it under about 15 nodes, write every node label in double quotes "
+    "(A[\"Label\"]), and do not add styling, classDef, colours or HTML.\n"
+    "- When comparing numbers or showing a trend, or when the user asks for a chart or graph, add a ```chart code block "
+    "containing only JSON: {\"type\": \"bar\" | \"line\" | \"area\" | \"pie\", \"title\": \"...\", \"data\": "
+    "[{\"label\": \"Jan\", \"Sales\": 120}, ...]} - one text field for the labels and one or more number fields. Use "
+    "only real numbers from the passages, attached files or the user; never invent data. Introduce any visual with a "
+    "sentence and do not repeat the same information as a table.\n"
     "- Passages whose category is 'Attached file' are files the user attached to this conversation. When present they are "
     "the main material for the request: read them carefully, answer from them (summaries, notes, explanations, answers "
     "about their content) and cite them like any passage.\n"
@@ -44,6 +54,16 @@ SYSTEM_PROMPT = (
 
 class LLMError(RuntimeError):
     pass
+
+
+# Images attached to the current question ({"name", "mime", "b64"}), set by generate() for this request only.
+_images: contextvars.ContextVar[tuple] = contextvars.ContextVar("lx_images", default=())
+VISION = ("gemini", "groq", "anthropic")
+
+
+def _image_note() -> str:
+    imgs = _images.get()
+    return ("\n\nAttached image(s): " + ", ".join(i["name"] for i in imgs) + " - look at them to answer.") if imgs else ""
 
 
 reset_key_pools = reset_pools  # forget resting keys (used after changing keys, and by tests)
@@ -119,7 +139,7 @@ def active_provider() -> str:
 
 def _model_for(provider: str) -> str:
     s = get_settings()
-    return {"anthropic": s.anthropic_model, "groq": _groq_model_in_use(), "gemini": _gemini_model_in_use(),
+    return {"anthropic": s.anthropic_model, "groq": s.groq_vision_model if _images.get() else _groq_model_in_use(), "gemini": _gemini_model_in_use(),
             "ollama": s.ollama_model}.get(provider, "built-in extractive QA")
 
 
@@ -153,10 +173,9 @@ def generate_anthropic(question: str, history: list[tuple[str, str]], sources: l
     s = get_settings()
     client = anthropic.Anthropic(api_key=api_key or _anthropic_key())
     messages = [{"role": r, "content": c} for r, c in history[-8:]]
-    messages.append({
-        "role": "user",
-        "content": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}",
-    })
+    prompt = f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}{_image_note()}"
+    blocks = [{"type": "image", "source": {"type": "base64", "media_type": i["mime"], "data": i["b64"]}} for i in _images.get()]
+    messages.append({"role": "user", "content": blocks + [{"type": "text", "text": prompt}] if blocks else prompt})
     kwargs = dict(model=s.anthropic_model, max_tokens=4096, system=SYSTEM_PROMPT, messages=messages,
                   output_config={"effort": "low"})
     try:
@@ -181,7 +200,14 @@ def generate_anthropic(question: str, history: list[tuple[str, str]], sources: l
 def _messages(question: str, history: list[tuple[str, str]], sources: list[dict]) -> list[dict]:
     msgs = [{"role": "system", "content": SYSTEM_PROMPT}]
     msgs += [{"role": r, "content": c} for r, c in history[-8:]]
-    msgs.append({"role": "user", "content": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}"})
+    prompt = f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}{_image_note()}"
+    imgs = _images.get()
+    if imgs:
+        content = [{"type": "text", "text": prompt}] + [
+            {"type": "image_url", "image_url": {"url": f"data:{i['mime']};base64,{i['b64']}"}} for i in imgs]
+        msgs.append({"role": "user", "content": content})
+    else:
+        msgs.append({"role": "user", "content": prompt})
     return msgs
 
 
@@ -246,6 +272,13 @@ def _groq_with_key(key: str, messages: list[dict]) -> str:
             f"{s.groq_base_url}/chat/completions", headers=headers, timeout=120,
             json={"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 1500}))
 
+    if _images.get():  # images need Groq's vision model; if it is unavailable, the next provider is tried
+        r = call(s.groq_vision_model)
+        _raise_for(r, "Groq", ("invalid_api_key", "Invalid API Key"))
+        text = (((r.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        if not text:
+            raise KeyTransient("empty response from Groq")
+        return text
     r = call(_groq_model_in_use())
     if r.status_code in (400, 404) and any(w in r.text for w in _GROQ_RETIRED):
         replacement = _groq_pick_model(headers)
@@ -298,7 +331,9 @@ def _gemini_pick_model(key: str) -> str | None:
 def _gemini_with_key(key: str, question: str, history: list[tuple[str, str]], sources: list[dict]) -> str:
     s = get_settings()
     contents = [{"role": "model" if r == "assistant" else "user", "parts": [{"text": c}]} for r, c in history[-8:]]
-    contents.append({"role": "user", "parts": [{"text": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}"}]})
+    parts = [{"inline_data": {"mime_type": i["mime"], "data": i["b64"]}} for i in _images.get()]
+    parts.append({"text": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}{_image_note()}"})
+    contents.append({"role": "user", "parts": parts})
     body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": contents,
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1500}}
     headers = {"x-goog-api-key": key, "Content-Type": "application/json"}  # header, so the key never appears in URLs
@@ -419,9 +454,20 @@ def generate_extractive(question: str, history: list[tuple[str, str]], sources: 
     )
 
 
-def generate(question: str, history: list[tuple[str, str]], sources: list[dict]) -> tuple[str, str]:
-    """Returns (answer, mode). Tries each provider in the chain (each with all its keys), then extractive."""
+def generate(question: str, history: list[tuple[str, str]], sources: list[dict], images: list[dict] | None = None) -> tuple[str, str]:
+    """Returns (answer, mode). Tries each provider in the chain (each with all its keys), then extractive.
+    With images, only providers that can see images are used."""
+    token = _images.set(tuple(images or ()))
+    try:
+        return _generate(question, history, sources)
+    finally:
+        _images.reset(token)
+
+
+def _generate(question: str, history: list[tuple[str, str]], sources: list[dict]) -> tuple[str, str]:
     chain = provider_chain()
+    if _images.get():
+        chain = [p for p in chain if p in VISION]
     runners = {"anthropic": _anthropic_pooled, "groq": generate_groq, "gemini": generate_gemini, "ollama": generate_ollama}
     failed: list[str] = []
     for provider in chain:
@@ -432,6 +478,9 @@ def generate(question: str, history: list[tuple[str, str]], sources: list[dict])
             log.warning("LLM provider %s failed: %s", provider, exc)
             failed.append(provider)
     answer = generate_extractive(question, history, sources)
+    if _images.get():
+        answer = ("I can't view images right now - looking at pictures needs a Gemini or Groq key that is working. "
+                  "Here is what I can tell you from the text I have:\n\n" + answer)
     if failed:
         return answer, f"extractive (fallback: {', '.join(failed)} unavailable)"
     return answer, "extractive"

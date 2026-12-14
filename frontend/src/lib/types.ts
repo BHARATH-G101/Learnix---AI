@@ -79,6 +79,7 @@ export interface ChatFile {
   kind: string;
   size_bytes: number;
   chars: number;
+  image?: boolean;
 }
 
 export interface Conversation {

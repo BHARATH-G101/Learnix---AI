@@ -14,10 +14,35 @@ SUPPORTED = {
     ".md": "txt",
     ".csv": "csv",
     ".json": "json",
+    ".xlsx": "xlsx",
+    ".xlsm": "xlsx",
+    ".xls": "xls",
+    ".pptx": "pptx",
+    ".svg": "txt",
+    ".html": "txt",
+    ".htm": "txt",
+    ".xml": "txt",
+    ".tsv": "txt",
+    ".log": "txt",
+    ".yaml": "txt",
+    ".yml": "txt",
+    ".rtf": "txt",
+    ".tex": "txt",
+    ".sql": "txt",
+    ".py": "txt",
+    ".js": "txt",
+    ".ts": "txt",
+    ".java": "txt",
+    ".c": "txt",
+    ".cpp": "txt",
+    ".cs": "txt",
+    ".go": "txt",
+    ".php": "txt",
+    ".rb": "txt",
 }
 
 # Magic-byte checks so a renamed file can't masquerade as another type.
-_MAGIC = {"pdf": b"%PDF", "docx": b"PK\x03\x04"}
+_MAGIC = {"pdf": b"%PDF", "docx": b"PK\x03\x04", "xlsx": b"PK\x03\x04", "pptx": b"PK\x03\x04", "xls": b"\xd0\xcf\x11\xe0"}
 
 
 class ExtractionError(ValueError):
@@ -161,4 +186,10 @@ def extract(kind: str, data: bytes, name: str) -> str:
         return extract_csv(data, name)
     if kind == "json":
         return extract_json(data, name)
+    if kind in ("xlsx", "xls"):
+        from app.engines.rag.chatfiles import _excel
+        return _excel(data, ".xls" if kind == "xls" else ".xlsx")
+    if kind == "pptx":
+        from app.engines.rag.chatfiles import _pptx
+        return _pptx(data)
     return _decode(data)

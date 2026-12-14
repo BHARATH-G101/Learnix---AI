@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     groq_api_keys: str | None = None
     groq_api_key: str | None = None
     groq_model: str = "llama-3.3-70b-versatile"
+    # Used instead of GROQ_MODEL when the user attaches images (must accept image input).
+    groq_vision_model: str = "meta-llama/llama-4-scout-17b-16e-instruct"
     groq_base_url: str = "https://api.groq.com/openai/v1"
     # Google Gemini: https://aistudio.google.com/apikey
     gemini_api_keys: str | None = None

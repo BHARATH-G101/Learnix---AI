@@ -1,4 +1,9 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, type ReactNode } from "react";
+
+// Diagram/chart renderers load only when an answer contains one (keeps the chat light).
+const MermaidDiagram = lazy(() => import("./ChatVisuals").then((m) => ({ default: m.MermaidDiagram })));
+const ChatChart = lazy(() => import("./ChatVisuals").then((m) => ({ default: m.ChatChart })));
+const visualFallback = <div className="my-3 h-40 animate-pulse rounded-2xl bg-brand-500/5" aria-label="Loading visual" />;
 
 /**
  * Safe Markdown renderer for chat answers (no raw HTML).
@@ -35,11 +40,15 @@ export function Markdown({ text, onCite }: { text: string; onCite?: (n: number) 
   while (i < lines.length) {
     const line = lines[i];
     if (line.trim().startsWith("```")) {
+      const lang = line.trim().slice(3).trim().toLowerCase();
       const code: string[] = [];
       i++;
       while (i < lines.length && !lines[i].trim().startsWith("```")) code.push(lines[i++]);
       i++;
-      blocks.push(<pre key={key++}><code>{code.join("\n").split(ESC).join("")}</code></pre>);
+      const body = code.join("\n").split(ESC).join("");
+      if (lang === "mermaid") blocks.push(<Suspense key={key++} fallback={visualFallback}><MermaidDiagram code={body} /></Suspense>);
+      else if (lang === "chart") blocks.push(<Suspense key={key++} fallback={visualFallback}><ChatChart code={body} /></Suspense>);
+      else blocks.push(<pre key={key++}><code>{body}</code></pre>);
       continue;
     }
     const h = /^\s*(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);

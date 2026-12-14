@@ -60,7 +60,8 @@ def excerpt_for(text: str, question: str, budget: int) -> str:
 
 
 def attachment_meta(a: ChatAttachment) -> dict:
-    return {"id": a.id, "filename": a.filename, "kind": a.kind, "size_bytes": a.size_bytes, "chars": len(a.text)}
+    return {"id": a.id, "filename": a.filename, "kind": a.kind, "size_bytes": a.size_bytes, "chars": len(a.text),
+            "image": bool(a.image_b64)}
 
 
 def _files_for(db: Session, conversation: Conversation, user_id: int, new_ids: list[int]) -> list[ChatAttachment]:
@@ -86,8 +87,10 @@ def answer(db: Session, conversation: Conversation, question: str, category: str
 
     sources: list[dict] = []
     # Attached files first: they are what the user is asking about.
-    per_file = ATTACH_BUDGET // max(1, len(files))
-    for f in files:
+    images = [{"name": f.filename, "mime": f.mime or "image/jpeg", "b64": f.image_b64} for f in files if f.image_b64][:4]
+    text_files = [f for f in files if f.text]
+    per_file = ATTACH_BUDGET // max(1, len(text_files))
+    for f in text_files:
         text = excerpt_for(f.text, question, per_file)
         sources.append({
             "rank": len(sources) + 1, "entry_id": None, "document_id": None, "attachment_id": f.id, "attachment": True,
@@ -102,7 +105,7 @@ def answer(db: Session, conversation: Conversation, question: str, category: str
 
     db.add(Message(conversation_id=conversation.id, role="user", content=question,
                    attachments=[attachment_meta(f) for f in new_files] or None))
-    text, mode = generate(question, history, sources)
+    text, mode = generate(question, history, sources, images=images)
     for p in sources:
         p.pop("full_text", None)
     msg = Message(conversation_id=conversation.id, role="assistant", content=text, sources=sources, mode=mode)

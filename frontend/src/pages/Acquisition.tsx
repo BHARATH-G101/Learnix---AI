@@ -20,7 +20,7 @@ const STEPS = [
   { icon: Database, label: "Store & index", text: "De-duplicate, persist, index" },
 ];
 const ACTIVE = ["pending", "extracting", "analyzing", "embedding"];
-const ACCEPT = ".pdf,.docx,.txt,.md,.csv,.json";
+const ACCEPT = ".pdf,.docx,.txt,.md,.csv,.json,.xlsx,.xlsm,.xls,.pptx,.svg,.html,.htm,.xml,.tsv,.log,.yaml,.yml,.rtf,.tex,.sql,.py,.js,.ts,.java,.c,.cpp,.cs,.go,.php,.rb";
 
 export default function Acquisition() {
   const { can } = useAuth();
@@ -120,7 +120,7 @@ export default function Acquisition() {
                      drag ? "border-brand-500 bg-brand-500/5" : "border-slate-300 hover:border-brand-500/60 dark:border-white/10")}>
                 <span className="grid h-12 w-12 place-items-center rounded-2xl gold-tile"><UploadCloud className="h-6 w-6" /></span>
                 <p className="mt-3 text-sm font-semibold">Drop files here or click to browse</p>
-                <p className="muted mt-1 text-xs">PDF · DOCX · TXT · MD · CSV · JSON — up to 20 files, 25 MB each</p>
+                <p className="muted mt-1 text-xs">PDF · Word · Excel · PowerPoint · CSV · TXT · JSON · SVG · HTML · code — up to 20 files, 25 MB each</p>
                 <input ref={inputRef} type="file" multiple accept={ACCEPT} className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
               </div>
               {files.length > 0 && (

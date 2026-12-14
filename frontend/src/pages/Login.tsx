@@ -11,7 +11,7 @@ import { useAsync } from "../lib/hooks";
 import { errMsg, useToast } from "../lib/toast";
 
 const FEATURES = [
-  { icon: BookOpen, title: "Continuous knowledge acquisition", text: "PDF, DOCX, TXT, CSV & JSON become searchable knowledge." },
+  { icon: BookOpen, title: "Continuous knowledge acquisition", text: "PDF, Word, Excel, slides, CSV and more become searchable knowledge." },
   { icon: Bot, title: "Grounded AI assistant", text: "Retrieval-augmented answers that cite their sources." },
   { icon: BrainCircuit, title: "Real machine learning", text: "Train, evaluate and compare models on your data." },
   { icon: TrendingUp, title: "Predictive analytics", text: "Forecasts and predictions with honest uncertainty." },

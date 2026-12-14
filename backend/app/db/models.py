@@ -122,6 +122,8 @@ class ChatAttachment(Base):
     kind: Mapped[str] = mapped_column(String(20))
     size_bytes: Mapped[int] = mapped_column(Integer)
     text: Mapped[str] = mapped_column(Text)
+    image_b64: Mapped[str | None] = mapped_column(Text, nullable=True)  # resized JPEG for vision models
+    mime: Mapped[str | None] = mapped_column(String(60), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

@@ -125,6 +125,12 @@ def _add_missing_columns() -> None:
     if "attachments" not in msg_cols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE messages ADD COLUMN attachments JSON"))
+    att_cols = {c["name"] for c in inspect(engine).get_columns("chat_attachments")}
+    with engine.begin() as conn:
+        if "image_b64" not in att_cols:
+            conn.execute(text("ALTER TABLE chat_attachments ADD COLUMN image_b64 TEXT"))
+        if "mime" not in att_cols:
+            conn.execute(text("ALTER TABLE chat_attachments ADD COLUMN mime VARCHAR(60)"))
     _make_paths_portable()
 
 

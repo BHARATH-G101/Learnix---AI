@@ -10,7 +10,8 @@ from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.core.config import get_settings
 from app.db.models import ChatAttachment, Conversation, Message, User
-from app.engines.acquisition.extractors import ExtractionError, detect_type, extract
+from app.engines.acquisition.extractors import ExtractionError
+from app.engines.rag.chatfiles import read_chat_file
 from app.engines.rag.assistant import answer, attachment_meta
 from app.schemas import ChatIn, FeedbackIn, RenameIn
 
@@ -115,14 +116,15 @@ async def upload_attachments(files: list[UploadFile] = File(...), user: User = D
     for f in files:
         name = (f.filename or "file").replace("\\", "/").split("/")[-1][:200] or "file"
         try:
-            kind = detect_type(name)
             data = await f.read(s.max_upload_mb * 1024 * 1024 + 1)
             if len(data) > s.max_upload_mb * 1024 * 1024:
                 raise ExtractionError(f"File exceeds the {s.max_upload_mb} MB limit")
-            text = extract(kind, data, name).strip()
-            if not text:
-                raise ExtractionError("No readable text was found in this file")
-            a = ChatAttachment(user_id=user.id, filename=name, kind=kind, size_bytes=len(data), text=text[:MAX_ATTACH_CHARS])
+            cf = read_chat_file(name, data)
+            text = cf.text.strip()
+            if not text and not cf.image_b64:
+                raise ExtractionError("No readable content was found in this file")
+            a = ChatAttachment(user_id=user.id, filename=name, kind=cf.kind, size_bytes=len(data), text=text[:MAX_ATTACH_CHARS],
+                               image_b64=cf.image_b64, mime=cf.mime)
             db.add(a)
             db.flush()
             accepted.append(attachment_meta(a))

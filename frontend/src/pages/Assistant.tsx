@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, Bot, CheckCircle2, ChevronDown, FileText, History, Loader2, MessageSquarePlus, PanelLeft, Paperclip, Pencil, Send, Sparkles, ThumbsDown, ThumbsUp, Trash2, User, X } from "lucide-react";
+import { AlertCircle, Bot, Image as ImageIcon, CheckCircle2, ChevronDown, FileText, History, Loader2, MessageSquarePlus, PanelLeft, Paperclip, Pencil, Send, Sparkles, ThumbsDown, ThumbsUp, Trash2, User, X } from "lucide-react";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Markdown } from "../components/Markdown";
@@ -15,7 +15,9 @@ import type { ChatFile, ChatMessage, Conversation, Doc } from "../lib/types";
 import { useAuth } from "../lib/auth";
 import { Select } from "../components/Select";
 
-const CHAT_ACCEPT = ".pdf,.docx,.txt,.md,.csv,.json";
+// Anything readable can be attached (documents, spreadsheets, slides, images, SVG, code...); the server decides.
+const KB_TYPES = ".pdf,.docx,.txt,.md,.csv,.json,.xlsx,.xlsm,.xls,.pptx,.svg,.html,.htm,.xml,.tsv,.log,.yaml,.yml,.rtf,.tex,.sql,.py,.js,.ts,.java,.c,.cpp,.cs,.go,.php,.rb".split(","); // types the knowledge base can also learn from
+const isImageName = (n: string) => /\.(png|jpe?g|webp|gif|bmp|tiff?|heic|heif)$/i.test(n);
 const fmtSize = (b: number) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024)} KB` : `${(b / 1048576).toFixed(1)} MB`);
 
 const SUGGESTIONS = [
@@ -84,7 +86,8 @@ function MessageBubble({ m, onFeedback }: { m: ChatMessage; onFeedback: (id: num
           <div className="mb-1.5 flex flex-wrap justify-end gap-1.5">
             {m.attachments.map((f) => (
               <span key={f.id} className="inline-flex max-w-full items-center gap-1.5 rounded-xl border border-white/80 bg-[#FBF8EE] py-1 pl-1 pr-2.5 text-left text-xs shadow-soft dark:border-white/10 dark:bg-[#141414]">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-500/15 text-[9px] font-bold uppercase text-brand-700 dark:text-brand-400">{f.kind.slice(0, 4)}</span>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-500/15 text-[9px] font-bold uppercase text-brand-700 dark:text-brand-400">
+                  {f.image ? <ImageIcon className="h-3.5 w-3.5" /> : f.kind.slice(0, 4)}</span>
                 <span className="flex min-w-0 flex-col leading-tight">
                   <span className="max-w-[170px] truncate font-medium">{f.filename}</span>
                   <span className="muted text-[10px]">{fmtSize(f.size_bytes)}</span>
@@ -155,16 +158,17 @@ export default function Assistant() {
   const { user } = useAuth();
   const canSaveToKb = user?.role !== "viewer";
   const fileRef = useRef<HTMLInputElement>(null);
-  type Att = { key: string; file: File; status: "reading" | "ready" | "failed"; meta?: ChatFile; error?: string; kb?: "saving" | "saved" };
+  type Att = { key: string; file: File; status: "reading" | "ready" | "failed"; meta?: ChatFile; error?: string; kb?: "saving" | "saved"; preview?: string };
   const [atts, setAtts] = useState<Att[]>([]);
   const [dragging, setDragging] = useState(false);
   const attach = async (list: FileList | File[] | null) => {
-    const all = Array.from(list ?? []);
-    const files = all.filter((f) => CHAT_ACCEPT.split(",").some((x) => f.name.toLowerCase().endsWith(x)));
-    if (all.length > files.length) toast.error("Some files can't be attached", "Attach PDF, DOCX, TXT, MD, CSV or JSON files.");
+    const files = Array.from(list ?? []);
     const room = 5 - atts.length;
     if (files.length > room) toast.error("Up to 5 files per message");
-    const add = files.slice(0, Math.max(0, room)).map((file) => ({ key: `${file.name}-${file.size}-${Math.random()}`, file, status: "reading" as const }));
+    const add = files.slice(0, Math.max(0, room)).map((file) => ({
+      key: `${file.name}-${file.size}-${Math.random()}`, file, status: "reading" as const,
+      preview: isImageName(file.name) ? URL.createObjectURL(file) : undefined,
+    }));
     if (!add.length) return;
     setAtts((prev) => [...prev, ...add]);
     await Promise.all(add.map(async (a) => {
@@ -293,7 +297,8 @@ export default function Assistant() {
                         a.status === "failed" ? "border-rose-500/40 bg-rose-500/10" : "border-white/80 bg-[#FBF8EE] dark:border-white/10 dark:bg-[#141414]")}>
                   <span className={clsx("grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[9px] font-bold uppercase",
                     a.status === "failed" ? "bg-rose-500/15 text-rose-500" : "bg-brand-500/15 text-brand-700 dark:text-brand-400")}>
-                    {a.status === "reading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : a.status === "failed" ? <AlertCircle className="h-3.5 w-3.5" /> : (a.file.name.split(".").pop() ?? "").slice(0, 4)}
+                    {a.status === "reading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : a.status === "failed" ? <AlertCircle className="h-3.5 w-3.5" />
+                      : a.preview ? <img src={a.preview} alt="" className="h-7 w-7 rounded-lg object-cover" /> : (a.file.name.split(".").pop() ?? "").slice(0, 4)}
                   </span>
                   <span className="flex min-w-0 flex-col leading-tight">
                     <span className="max-w-[150px] truncate font-medium sm:max-w-[220px]">{a.file.name}</span>
@@ -301,7 +306,7 @@ export default function Assistant() {
                       {a.status === "reading" ? "Reading..." : a.status === "failed" ? (a.error ?? "Could not read") : `${fmtSize(a.file.size)} · ready`}
                     </span>
                   </span>
-                  {a.status === "ready" && canSaveToKb && (
+                  {a.status === "ready" && canSaveToKb && KB_TYPES.some((x) => a.file.name.toLowerCase().endsWith(x)) && (
                     a.kb === "saved" ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-label="Saved to knowledge base" />
                       : <button type="button" disabled={a.kb === "saving"} onClick={() => void saveToKb(a)}
                                 className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 hover:bg-brand-500/15 disabled:opacity-60 dark:text-brand-400"
@@ -324,10 +329,10 @@ export default function Assistant() {
               <>
                 <button type="button" onClick={() => fileRef.current?.click()} disabled={atts.length >= 5}
                         className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-brand-500/15 hover:text-brand-700 disabled:opacity-60 dark:text-navy-300 dark:hover:text-brand-400"
-                        aria-label="Attach files" title="Attach PDF, DOCX, TXT, MD, CSV or JSON (up to 5)">
+                        aria-label="Attach files" title="Attach files: documents, spreadsheets, slides, images, SVG, code (up to 5)">
                   <Paperclip className="h-5 w-5" />
                 </button>
-                <input ref={fileRef} type="file" multiple accept={CHAT_ACCEPT} className="hidden"
+                <input ref={fileRef} type="file" multiple className="hidden"
                        onChange={(e) => { void attach(e.target.files); e.target.value = ""; }} />
               </>
             )}
