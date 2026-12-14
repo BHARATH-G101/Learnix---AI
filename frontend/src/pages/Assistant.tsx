@@ -1,13 +1,13 @@
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, Bot, Image as ImageIcon, CheckCircle2, ChevronDown, FileText, History, Loader2, MessageSquarePlus, PanelLeft, Paperclip, Pencil, Send, Sparkles, ThumbsDown, ThumbsUp, Trash2, User, X } from "lucide-react";
+import { AlertCircle, Bot, Check, Download, FileDown, Gem, ImagePlus, Wand2, Zap, CheckCircle2, ChevronDown, FileText, History, Loader2, MessageSquarePlus, PanelLeft, Paperclip, Pencil, Send, Sparkles, ThumbsDown, ThumbsUp, Trash2, User, X } from "lucide-react";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Markdown } from "../components/Markdown";
 import { LogoMark } from "../components/Logo";
 import { Badge, EmptyState, Modal, Spinner } from "../components/ui";
-import { api } from "../lib/api";
+import { api, download, tokenStore } from "../lib/api";
 import { timeAgo } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { errMsg, useToast } from "../lib/toast";
@@ -65,15 +65,55 @@ function SourceList({ m, highlight }: { m: ChatMessage; highlight: number | null
 }
 
 /** "groq:openai/gpt-oss-120b" -> "Groq · gpt-oss-120b"; extractive modes -> "Built-in". Full label stays in the tooltip. */
+type ChatMode = "auto" | "fast" | "quality" | "image";
+const MODES: { id: ChatMode; label: string; hint: string; icon: typeof Zap }[] = [
+  { id: "auto", label: "Auto", hint: "Picks the best route for each message", icon: Wand2 },
+  { id: "fast", label: "Fast", hint: "Quick answers - Groq first", icon: Zap },
+  { id: "quality", label: "Best", hint: "Detailed, higher-quality answers - Gemini first", icon: Gem },
+  { id: "image", label: "Image", hint: "Create a picture from your description - Gemini", icon: ImagePlus },
+];
+
+/** An attached or generated picture, fetched with the user's sign-in (img tags can't send it themselves). */
+function AuthImage({ id, alt, className }: { id: number; alt: string; className?: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let url: string | null = null;
+    let off = false;
+    const token = tokenStore.get();
+    fetch(`/api/chat/attachments/${id}/image`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => { if (!off) { url = URL.createObjectURL(b); setSrc(url); } })
+      .catch(() => { if (!off) setFailed(true); });
+    return () => { off = true; if (url) URL.revokeObjectURL(url); };
+  }, [id]);
+  if (failed) return <div className={clsx("grid place-items-center bg-slate-200/50 text-xs dark:bg-white/5", className)}>Image unavailable</div>;
+  if (!src) return <div className={clsx("animate-pulse bg-brand-500/10", className)} />;
+  return <img src={src} alt={alt} className={className} />;
+}
+
 function shortMode(mode: string) {
   if (mode.startsWith("extractive")) return "Built-in";
+  if (mode.startsWith("gemini-image")) return "Gemini · image";
+  if (mode.startsWith("image")) return "Image";
   const [provider, model = ""] = mode.split(/:(.*)/s);
   const name = { groq: "Groq", gemini: "Gemini", anthropic: "Claude", ollama: "Ollama" }[provider] ?? provider;
   const m = model.split("/").pop() ?? "";
   return m ? `${name} · ${m}` : name;
 }
 
-function MessageBubble({ m, onFeedback }: { m: ChatMessage; onFeedback: (id: number, r: 1 | -1) => void }) {
+function MessageBubble({ m, onFeedback, askedFor, pendingLabel }:
+  { m: ChatMessage; onFeedback: (id: number, r: 1 | -1) => void; askedFor?: string; pendingLabel?: string }) {
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const toast = useToast();
+  const getPdf = async () => {
+    setPdfBusy(true);
+    try { await download(`/chat/messages/${m.id}/pdf`); }
+    catch (e) { toast.error("PDF download failed", errMsg(e)); }
+    finally { setPdfBusy(false); }
+  };
+  const generated = (m.attachments ?? []).filter((f) => f.image);
+  const wantsPdf = !!askedFor && /\bpdf\b/i.test(askedFor);
   const [cite, setCite] = useState<number | null>(null);
   const isUser = m.role === "user";
   return (
@@ -86,8 +126,10 @@ function MessageBubble({ m, onFeedback }: { m: ChatMessage; onFeedback: (id: num
           <div className="mb-1.5 flex flex-wrap justify-end gap-1.5">
             {m.attachments.map((f) => (
               <span key={f.id} className="inline-flex max-w-full items-center gap-1.5 rounded-xl border border-white/80 bg-[#FBF8EE] py-1 pl-1 pr-2.5 text-left text-xs shadow-soft dark:border-white/10 dark:bg-[#141414]">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-500/15 text-[9px] font-bold uppercase text-brand-700 dark:text-brand-400">
-                  {f.image ? <ImageIcon className="h-3.5 w-3.5" /> : f.kind.slice(0, 4)}</span>
+                {f.image ? <AuthImage id={f.id} alt={f.filename} className="h-7 w-7 shrink-0 rounded-lg object-cover" /> : (
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-500/15 text-[9px] font-bold uppercase text-brand-700 dark:text-brand-400">
+                    {f.kind.slice(0, 4)}</span>
+                )}
                 <span className="flex min-w-0 flex-col leading-tight">
                   <span className="max-w-[170px] truncate font-medium">{f.filename}</span>
                   <span className="muted text-[10px]">{fmtSize(f.size_bytes)}</span>
@@ -102,12 +144,33 @@ function MessageBubble({ m, onFeedback }: { m: ChatMessage; onFeedback: (id: num
             <span className="flex items-center gap-1.5 py-1" aria-label="Thinking">
               {[0, 1, 2].map((i) => <motion.span key={i} className="h-2 w-2 rounded-full bg-brand-500"
                                                   animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1.1, delay: i * 0.18 }} />)}
-              <span className="muted ml-2 text-xs">Searching knowledge base...</span>
+              <span className="muted ml-2 text-xs">{pendingLabel ?? "Searching knowledge base..."}</span>
             </span>
-          ) : isUser ? <p className="whitespace-pre-wrap">{m.content}</p> : <Markdown text={m.content} onCite={setCite} />}
+          ) : isUser ? <p className="whitespace-pre-wrap">{m.content}</p> : (
+            <>
+              {generated.map((f) => (
+                <div key={f.id} className="group relative mb-2 overflow-hidden rounded-xl">
+                  <AuthImage id={f.id} alt={m.content} className="block max-h-[420px] w-full rounded-xl object-contain" />
+                  <button type="button" onClick={() => void download(`/chat/attachments/${f.id}/image`).catch(() => undefined)}
+                          className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75"
+                          aria-label="Download image"><Download className="h-4 w-4" /></button>
+                </div>
+              ))}
+              <Markdown text={m.content} onCite={setCite} />
+            </>
+          )}
         </div>
         {!isUser && !m.pending && (
           <>
+            {wantsPdf && m.id > 0 && (
+              <button type="button" onClick={() => void getPdf()} disabled={pdfBusy}
+                      className="mt-2 flex w-full max-w-xs items-center gap-3 rounded-xl border border-brand-500/40 bg-brand-500/10 px-3 py-2.5 text-left transition hover:bg-brand-500/20 disabled:opacity-60">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-500/20 text-brand-700 dark:text-brand-400">
+                  {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}</span>
+                <span className="min-w-0"><span className="block text-sm font-semibold">Download PDF</span>
+                  <span className="muted block truncate text-[11px]">This answer as a formatted document</span></span>
+              </button>
+            )}
             <SourceList m={m} highlight={cite} />
             <div className="mt-1 flex items-center gap-1.5 text-[10px] leading-none">
               {m.mode && (
@@ -117,6 +180,11 @@ function MessageBubble({ m, onFeedback }: { m: ChatMessage; onFeedback: (id: num
               )}
               <span className="muted">{timeAgo(m.created_at)}</span>
               <div className="ml-auto flex">
+                {m.id > 0 && (
+                  <button onClick={() => void getPdf()} aria-label="Download as PDF" title="Download as PDF" disabled={pdfBusy}
+                          className="muted rounded-md p-1 transition hover:bg-brand-500/10 hover:text-brand-600 dark:hover:text-brand-400">
+                    {pdfBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileDown className="h-3 w-3" />}</button>
+                )}
                 <button onClick={() => onFeedback(m.id, 1)} aria-label="Helpful"
                         className={clsx("rounded-md p-1 transition hover:bg-emerald-500/10", m.feedback === 1 ? "text-emerald-500" : "muted")}><ThumbsUp className="h-3 w-3" /></button>
                 <button onClick={() => onFeedback(m.id, -1)} aria-label="Not helpful"
@@ -201,6 +269,11 @@ export default function Assistant() {
   const reading = atts.some((a) => a.status === "reading");
   const readyFiles = atts.filter((a) => a.status === "ready" && a.meta).map((a) => a.meta as ChatFile);
   const [category, setCategory] = useState("");
+  // Which AI answers the next message; remembered on this device.
+  const [mode, setModeState] = useState<ChatMode>(() => (localStorage.getItem("lx-chat-mode") as ChatMode) || "auto");
+  const setMode = (m: ChatMode) => { setModeState(m); localStorage.setItem("lx-chat-mode", m); };
+  const [modeOpen, setModeOpen] = useState(false);
+  const [lastMode, setLastMode] = useState<ChatMode>("auto");
   const [sending, setSending] = useState(false);
   const [showList, setShowList] = useState(true);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -231,12 +304,14 @@ export default function Assistant() {
     const sentAtts = atts;
     setAtts([]);
     setSending(true);
+    setLastMode(mode === "auto" && /^\s*(please\s+)?(generate|create|make|draw|design|paint|render|illustrate|sketch)\b.*\b(image|picture|photo|illustration|logo|drawing|poster|wallpaper|icon|art|banner)/i.test(msg) ? "image" : mode);
     const now = new Date().toISOString();
     setMessages((m) => [...m, { id: -Date.now(), role: "user", content: msg, sources: [], mode: null, feedback: null, attachments: files, created_at: now },
                              { id: -Date.now() - 1, role: "assistant", content: "", sources: [], mode: null, feedback: null, created_at: now, pending: true }]);
     try {
       const r = await api.post<{ conversation: Conversation; message: ChatMessage }>("/chat/message",
-        { message: msg, conversation_id: convId, category: category || null, attachment_ids: files.map((f) => f.id) });
+        { message: msg, conversation_id: convId, category: category || null, attachment_ids: files.map((f) => f.id),
+          mode: mode === "image" && files.length ? "auto" : mode });
       setMessages((m) => [...m.slice(0, -2), { ...m[m.length - 2] }, r.message]);
       if (!convId) { skipLoad.current = true; navigate(`/assistant/${r.conversation.id}`, { replace: true }); }
       void convs.reload(true);
@@ -318,7 +393,7 @@ export default function Assistant() {
               ))}
             </div>
           )}
-          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-[22px] border border-white/80 bg-[#FBF8EE] p-1.5 pl-1.5 shadow-[0_8px_28px_rgba(120,90,10,.18)] focus-within:ring-4 focus-within:ring-brand-500/20 dark:border-white/10 dark:bg-[#141414] dark:shadow-[0_8px_28px_rgba(0,0,0,.6)] lg:max-w-none lg:shadow-soft lg:dark:shadow-none">
+          <div className="mx-auto flex max-w-3xl items-end gap-1 rounded-[22px] sm:gap-2 border border-white/80 bg-[#FBF8EE] p-1.5 pl-1.5 shadow-[0_8px_28px_rgba(120,90,10,.18)] focus-within:ring-4 focus-within:ring-brand-500/20 dark:border-white/10 dark:bg-[#141414] dark:shadow-[0_8px_28px_rgba(0,0,0,.6)] lg:max-w-none lg:shadow-soft lg:dark:shadow-none">
             {isPhone && (
               <button type="button" onClick={() => setHistoryOpen(true)} aria-label="Chat history"
                       className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-brand-500/15 dark:text-navy-300">
@@ -336,8 +411,40 @@ export default function Assistant() {
                        onChange={(e) => { void attach(e.target.files); e.target.value = ""; }} />
               </>
             )}
+            <div className="relative shrink-0">
+              <button type="button" onClick={() => setModeOpen(!modeOpen)} aria-haspopup="menu" aria-expanded={modeOpen}
+                      title={`AI: ${MODES.find((x) => x.id === mode)?.label} - ${MODES.find((x) => x.id === mode)?.hint}`}
+                      className={clsx("flex h-10 items-center gap-1 rounded-full px-2.5 text-xs font-semibold transition",
+                        mode === "auto" ? "text-slate-600 hover:bg-brand-500/15 dark:text-navy-300" : "bg-brand-500/20 text-brand-700 dark:text-brand-400")}>
+                {(() => { const I = MODES.find((x) => x.id === mode)!.icon; return <I className="h-4 w-4" />; })()}
+                <span className="hidden sm:inline">{MODES.find((x) => x.id === mode)?.label}</span>
+                <ChevronDown className="h-3 w-3 opacity-70" />
+              </button>
+              <AnimatePresence>
+                {modeOpen && (
+                  <>
+                    <div className="fixed inset-0 z-30" onClick={() => setModeOpen(false)} />
+                    <motion.div role="menu" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }}
+                                className="absolute bottom-12 left-0 z-40 w-64 rounded-2xl border border-white/80 bg-[#FBF8EE] p-1.5 shadow-card dark:border-white/10 dark:bg-[#141414]">
+                      <p className="muted px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider">Answer with</p>
+                      {MODES.map((o) => (
+                        <button key={o.id} type="button" role="menuitemradio" aria-checked={mode === o.id}
+                                onClick={() => { setMode(o.id); setModeOpen(false); }}
+                                className={clsx("flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition",
+                                  mode === o.id ? "bg-brand-500/15" : "hover:bg-slate-200/50 dark:hover:bg-white/5")}>
+                          <o.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
+                          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{o.label}</span>
+                            <span className="muted block text-[11px] leading-snug">{o.hint}</span></span>
+                          {mode === o.id && <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />}
+                        </button>
+                      ))}
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
             <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey} onPaste={onPaste} rows={1} maxLength={8000}
-                      placeholder={atts.length ? "Ask about the file..." : "Ask Learnix AI anything..."}
+                      placeholder={mode === "image" && !atts.length ? "Describe the image..." : atts.length ? "Ask about the file..." : isPhone ? "Ask anything..." : "Ask Learnix AI anything..."}
                       className="max-h-40 min-h-[40px] min-w-0 flex-1 resize-none bg-transparent py-2.5 text-sm leading-5 outline-none placeholder:truncate" aria-label="Message" />
             <button type="submit" disabled={(!input.trim() && !readyFiles.length) || sending || reading} className="btn-primary h-10 w-10 shrink-0 !p-0" aria-label="Send">
               <Send className="h-4 w-4" />
@@ -441,7 +548,11 @@ export default function Assistant() {
                             ))}
                           </div>
                         } />
-          ) : messages.map((m) => <MessageBubble key={m.id} m={m} onFeedback={feedback} />)}
+          ) : messages.map((m, idx) => (
+            <MessageBubble key={m.id} m={m} onFeedback={feedback}
+                           askedFor={m.role === "assistant" ? messages[idx - 1]?.content : undefined}
+                           pendingLabel={lastMode === "image" ? "Creating your image..." : lastMode === "fast" ? "Answering quickly..." : lastMode === "quality" ? "Writing a detailed answer..." : undefined} />
+          ))}
           <div ref={endRef} />
         </div>
 

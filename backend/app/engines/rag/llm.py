@@ -45,6 +45,8 @@ SYSTEM_PROMPT = (
     "[{\"label\": \"Jan\", \"Sales\": 120}, ...]} - one text field for the labels and one or more number fields. Use "
     "only real numbers from the passages, attached files or the user; never invent data. Introduce any visual with a "
     "sentence and do not repeat the same information as a table.\n"
+    "- If the user asks for a PDF, document, notes or a report to download, write the complete, well-structured content "
+    "in your answer; the app offers it as a PDF download automatically, so never say you cannot create files.\n"
     "- Passages whose category is 'Attached file' are files the user attached to this conversation. When present they are "
     "the main material for the request: read them carefully, answer from them (summaries, notes, explanations, answers "
     "about their content) and cite them like any passage.\n"
@@ -59,6 +61,13 @@ class LLMError(RuntimeError):
 # Images attached to the current question ({"name", "mime", "b64"}), set by generate() for this request only.
 _images: contextvars.ContextVar[tuple] = contextvars.ContextVar("lx_images", default=())
 VISION = ("gemini", "groq", "anthropic")
+# Per-message answer style chosen in the chat: auto | fast | quality
+_style: contextvars.ContextVar[str] = contextvars.ContextVar("lx_style", default="auto")
+STYLE_ORDER = {"fast": ("groq", "gemini", "anthropic", "ollama"), "quality": ("anthropic", "gemini", "groq", "ollama")}
+
+
+def _max_tokens() -> int:
+    return 3000 if _style.get() == "quality" else 1500
 
 
 def _image_note() -> str:
@@ -270,7 +279,7 @@ def _groq_with_key(key: str, messages: list[dict]) -> str:
     def call(model: str) -> httpx.Response:
         return _call_transient(lambda: httpx.post(
             f"{s.groq_base_url}/chat/completions", headers=headers, timeout=120,
-            json={"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 1500}))
+            json={"model": model, "messages": messages, "temperature": 0.2, "max_tokens": _max_tokens()}))
 
     if _images.get():  # images need Groq's vision model; if it is unavailable, the next provider is tried
         r = call(s.groq_vision_model)
@@ -335,7 +344,7 @@ def _gemini_with_key(key: str, question: str, history: list[tuple[str, str]], so
     parts.append({"text": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}{_image_note()}"})
     contents.append({"role": "user", "parts": parts})
     body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": contents,
-            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1500}}
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": _max_tokens()}}
     headers = {"x-goog-api-key": key, "Content-Type": "application/json"}  # header, so the key never appears in URLs
 
     def call(model: str) -> httpx.Response:
@@ -454,18 +463,24 @@ def generate_extractive(question: str, history: list[tuple[str, str]], sources: 
     )
 
 
-def generate(question: str, history: list[tuple[str, str]], sources: list[dict], images: list[dict] | None = None) -> tuple[str, str]:
+def generate(question: str, history: list[tuple[str, str]], sources: list[dict], images: list[dict] | None = None,
+             style: str = "auto") -> tuple[str, str]:
     """Returns (answer, mode). Tries each provider in the chain (each with all its keys), then extractive.
     With images, only providers that can see images are used."""
     token = _images.set(tuple(images or ()))
+    stoken = _style.set(style if style in STYLE_ORDER else "auto")
     try:
         return _generate(question, history, sources)
     finally:
         _images.reset(token)
+        _style.reset(stoken)
 
 
 def _generate(question: str, history: list[tuple[str, str]], sources: list[dict]) -> tuple[str, str]:
     chain = provider_chain()
+    order = STYLE_ORDER.get(_style.get())
+    if order:  # fast: Groq first; quality: the strongest model available first - the rest stay as fallbacks
+        chain = sorted(chain, key=lambda p: order.index(p) if p in order else len(order))
     if _images.get():
         chain = [p for p in chain if p in VISION]
     runners = {"anthropic": _anthropic_pooled, "groq": generate_groq, "gemini": generate_gemini, "ollama": generate_ollama}

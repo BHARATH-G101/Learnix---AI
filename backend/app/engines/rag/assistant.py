@@ -80,7 +80,7 @@ def _files_for(db: Session, conversation: Conversation, user_id: int, new_ids: l
 
 
 def answer(db: Session, conversation: Conversation, question: str, category: str | None = None,
-           attachment_ids: list[int] | None = None) -> Message:
+           attachment_ids: list[int] | None = None, style: str = "auto") -> Message:
     history = [(m.role, m.content) for m in conversation.messages][-10:]
     files = _files_for(db, conversation, conversation.user_id, list(attachment_ids or []))
     new_files = [f for f in files if f.id in set(attachment_ids or [])]
@@ -105,7 +105,7 @@ def answer(db: Session, conversation: Conversation, question: str, category: str
 
     db.add(Message(conversation_id=conversation.id, role="user", content=question,
                    attachments=[attachment_meta(f) for f in new_files] or None))
-    text, mode = generate(question, history, sources, images=images)
+    text, mode = generate(question, history, sources, images=images, style=style)
     for p in sources:
         p.pop("full_text", None)
     msg = Message(conversation_id=conversation.id, role="assistant", content=text, sources=sources, mode=mode)
@@ -113,6 +113,33 @@ def answer(db: Session, conversation: Conversation, question: str, category: str
     if conversation.title == "New conversation":
         title = question if question.strip() else (new_files[0].filename if new_files else "New conversation")
         conversation.title = (title[:60] + "...") if len(title) > 60 else title
+    conversation.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(msg)
+    return msg
+
+
+def make_image(db: Session, conversation: Conversation, prompt: str) -> Message:
+    """An image-generation turn: the user's prompt, then an assistant message carrying the picture (or why not)."""
+    import base64
+
+    from app.engines.rag.imagegen import ImageGenError, generate_image
+
+    db.add(Message(conversation_id=conversation.id, role="user", content=prompt))
+    try:
+        img, mime, caption, model = generate_image(prompt)
+        ext = {"image/jpeg": "jpg", "image/webp": "webp"}.get(mime, "png")
+        a = ChatAttachment(user_id=conversation.user_id, filename=f"learnix-image.{ext}", kind="generated", size_bytes=len(img),
+                           text="", image_b64=base64.b64encode(img).decode(), mime=mime)
+        db.add(a)
+        db.flush()
+        msg = Message(conversation_id=conversation.id, role="assistant", content=caption or "Here is your image.",
+                      sources=[], mode=f"gemini-image:{model}", attachments=[attachment_meta(a)])
+    except ImageGenError as exc:
+        msg = Message(conversation_id=conversation.id, role="assistant", content=str(exc), sources=[], mode="image (unavailable)")
+    db.add(msg)
+    if conversation.title == "New conversation":
+        conversation.title = (prompt[:60] + "...") if len(prompt) > 60 else prompt
     conversation.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(msg)

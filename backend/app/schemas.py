@@ -121,6 +121,7 @@ class ChatIn(BaseModel):
     conversation_id: int | None = None
     category: str | None = None
     attachment_ids: list[int] = Field(default_factory=list, max_length=5)
+    mode: str = Field(default="auto", pattern="^(auto|fast|quality|image)$")
 
 
 class FeedbackIn(BaseModel):

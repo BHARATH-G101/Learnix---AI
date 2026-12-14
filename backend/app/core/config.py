@@ -67,6 +67,7 @@ class Settings(BaseSettings):
     gemini_api_keys: str | None = None
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.5-flash"
+    gemini_image_model: str = "gemini-2.5-flash-image"  # for "create an image" requests
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     ollama_base_url: str = "http://localhost:11434"
 

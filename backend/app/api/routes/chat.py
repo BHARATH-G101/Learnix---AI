@@ -1,7 +1,7 @@
 """AI assistant (RAG chat) endpoints."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -12,7 +12,8 @@ from app.core.config import get_settings
 from app.db.models import ChatAttachment, Conversation, Message, User
 from app.engines.acquisition.extractors import ExtractionError
 from app.engines.rag.chatfiles import read_chat_file
-from app.engines.rag.assistant import answer, attachment_meta
+from app.engines.rag.assistant import answer, attachment_meta, make_image
+from app.engines.rag.imagegen import wants_image
 from app.schemas import ChatIn, FeedbackIn, RenameIn
 
 router = APIRouter(prefix="/api/chat", tags=["assistant"])
@@ -83,7 +84,12 @@ def send_message(body: ChatIn, user: User = Depends(get_current_user), db: Sessi
         db.add(conv)
         db.commit()
         db.refresh(conv)
-    msg = answer(db, conv, body.message.strip(), category=body.category, attachment_ids=body.attachment_ids)
+    text = body.message.strip()
+    if body.mode == "image" or (body.mode == "auto" and not body.attachment_ids and wants_image(text)):
+        msg = make_image(db, conv, text)
+    else:
+        msg = answer(db, conv, text, category=body.category, attachment_ids=body.attachment_ids,
+                     style=body.mode if body.mode in ("fast", "quality") else "auto")
     return {"conversation": _conv(conv, db), "message": _msg(msg)}
 
 
@@ -134,3 +140,38 @@ async def upload_attachments(files: list[UploadFile] = File(...), user: User = D
             rejected.append({"filename": name, "error": "This file could not be read"})
     db.commit()
     return {"accepted": accepted, "rejected": rejected}
+
+
+@router.get("/attachments/{att_id}/image")
+def attachment_image(att_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The picture of an attached or generated image (owner only)."""
+    import base64
+
+    a = db.get(ChatAttachment, att_id)
+    if a is None or a.user_id != user.id or not a.image_b64:
+        raise HTTPException(404, "Image not found")
+    return Response(base64.b64decode(a.image_b64), media_type=a.mime or "image/jpeg",
+                    headers={"Cache-Control": "private, max-age=86400"})
+
+
+@router.get("/messages/{message_id}/pdf")
+def message_pdf(message_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Download an assistant answer (with its question and any generated image) as a PDF."""
+    import re as _re
+
+    from app.engines.rag.pdfexport import answer_pdf
+
+    m = db.get(Message, message_id)
+    if m is None or m.role != "assistant" or m.conversation.user_id != user.id:
+        raise HTTPException(404, "Message not found")
+    earlier = [x for x in m.conversation.messages if x.id < m.id and x.role == "user"]
+    question = earlier[-1].content if earlier else None
+    images = []
+    for meta in m.attachments or []:
+        a = db.get(ChatAttachment, meta.get("id"))
+        if a is not None and a.user_id == user.id and a.image_b64:
+            images.append((a.mime or "image/jpeg", a.image_b64))
+    title = m.conversation.title or "Learnix AI answer"
+    pdf = answer_pdf(title, question, m.content, images)
+    name = _re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-")[:60] or "learnix-answer"
+    return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}.pdf"'})
