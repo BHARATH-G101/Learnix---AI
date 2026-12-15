@@ -148,7 +148,7 @@ def active_provider() -> str:
 
 def _model_for(provider: str) -> str:
     s = get_settings()
-    return {"anthropic": s.anthropic_model, "groq": s.groq_vision_model if _images.get() else _groq_model_in_use(), "gemini": _gemini_model_in_use(),
+    return {"anthropic": s.anthropic_model, "groq": _groq_vision_in_use() if _images.get() else _groq_model_in_use(), "gemini": _gemini_model_in_use(),
             "ollama": s.ollama_model}.get(provider, "built-in extractive QA")
 
 
@@ -272,6 +272,23 @@ def _groq_pick_model(headers: dict) -> str | None:
     return chat[0] if chat else None
 
 
+_groq_vision_override: dict = {"model": None}
+
+
+def _groq_vision_in_use() -> str:
+    return _groq_vision_override["model"] or get_settings().groq_vision_model
+
+
+def _groq_pick_vision(headers: dict) -> str | None:
+    """If the image model was retired, choose another listed model whose name marks it as able to see images."""
+    r = httpx.get(f"{get_settings().groq_base_url}/models", headers=headers, timeout=15)
+    if r.status_code != 200:
+        return None
+    ids = [m.get("id", "") for m in r.json().get("data", []) if m.get("active", True)]
+    ids = [i for i in ids if "guard" not in i.lower()]
+    return next((i for hint in ("llama-4", "vision", "-vl") for i in ids if hint in i.lower()), None)
+
+
 def _groq_with_key(key: str, messages: list[dict]) -> str:
     s = get_settings()
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
@@ -282,7 +299,13 @@ def _groq_with_key(key: str, messages: list[dict]) -> str:
             json={"model": model, "messages": messages, "temperature": 0.2, "max_tokens": _max_tokens()}))
 
     if _images.get():  # images need Groq's vision model; if it is unavailable, the next provider is tried
-        r = call(s.groq_vision_model)
+        r = call(_groq_vision_in_use())
+        if r.status_code in (400, 404) and any(w in r.text for w in _GROQ_RETIRED):
+            replacement = _groq_pick_vision(headers)
+            if replacement and replacement != _groq_vision_in_use():
+                log.warning("Groq image model %s is unavailable; using %s (set GROQ_VISION_MODEL to choose)", _groq_vision_in_use(), replacement)
+                _groq_vision_override["model"] = replacement
+                r = call(replacement)
         _raise_for(r, "Groq", ("invalid_api_key", "Invalid API Key"))
         text = (((r.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
         if not text:

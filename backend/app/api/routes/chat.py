@@ -126,7 +126,7 @@ async def upload_attachments(files: list[UploadFile] = File(...), user: User = D
             if len(data) > s.max_upload_mb * 1024 * 1024:
                 raise ExtractionError(f"File exceeds the {s.max_upload_mb} MB limit")
             cf = read_chat_file(name, data)
-            text = cf.text.strip()
+            text = cf.text.replace("\x00", "").strip()  # PostgreSQL text can't hold NUL characters
             if not text and not cf.image_b64:
                 raise ExtractionError("No readable content was found in this file")
             a = ChatAttachment(user_id=user.id, filename=name, kind=cf.kind, size_bytes=len(data), text=text[:MAX_ATTACH_CHARS],

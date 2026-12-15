@@ -121,7 +121,11 @@ def _add_missing_columns() -> None:
         if "sessions_valid_after" not in cols:
             conn.execute(text("ALTER TABLE users ADD COLUMN sessions_valid_after TIMESTAMP"))
         conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_google_sub ON users (google_sub)"))
-    msg_cols = {c["name"] for c in inspect(engine).get_columns("messages")}
+    msg_cols = {c["name"]: c["type"] for c in inspect(engine).get_columns("messages")}
+    # PostgreSQL enforces lengths (SQLite doesn't): widen the answer label for long model names.
+    if engine.dialect.name == "postgresql" and (getattr(msg_cols["mode"], "length", None) or 200) < 200:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE messages ALTER COLUMN mode TYPE VARCHAR(200)"))
     if "attachments" not in msg_cols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE messages ADD COLUMN attachments JSON"))

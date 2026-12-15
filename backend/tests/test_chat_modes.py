@@ -110,3 +110,59 @@ def test_answer_downloads_as_pdf(client, viewer, analyst, providers, monkeypatch
     im = client.post("/api/chat/message", json={"message": "a robot", "mode": "image"}, headers=viewer).json()
     pdf2 = client.get(f"/api/chat/messages/{im['message']['id']}/pdf", headers=viewer)
     assert pdf2.status_code == 200 and b"/Image" in pdf2.content  # the generated picture is embedded
+
+
+def _attach_png(client, headers):
+    r = client.post("/api/chat/attachments", headers=headers,
+                    files=[("files", ("chart.png", base64.b64decode(_png_b64()), "image/png"))])
+    return r.json()["accepted"][0]["id"]
+
+
+def test_image_question_saves_long_labels(client, viewer, providers, monkeypatch):
+    """PostgreSQL enforces column lengths: Groq's vision model name and the all-failed label must both fit."""
+    r = client.post("/api/chat/message", headers=viewer,
+                    json={"message": "Describe this chart", "mode": "fast", "attachment_ids": [_attach_png(client, viewer)]})
+    assert r.status_code == 200, r.text
+    assert r.json()["message"]["mode"] == f"groq:{get_settings().groq_vision_model}"
+
+    monkeypatch.setattr(llm.httpx, "post", lambda *a, **k: _Resp(400, {"error": {"message": "not supported"}}))
+    r = client.post("/api/chat/message", headers=viewer,
+                    json={"message": "Describe this chart", "mode": "quality", "attachment_ids": [_attach_png(client, viewer)]})
+    assert r.status_code == 200, r.text
+    assert r.json()["message"]["mode"].startswith("extractive (fallback:")
+    assert "can't view images" in r.json()["message"]["content"]
+
+
+def test_attached_text_with_null_characters(client, viewer):
+    """PostgreSQL text can't hold NUL characters, which some PDFs and exports contain."""
+    data = b"Stop loss rules. " * 400 + b"\x00 end"
+    r = client.post("/api/chat/attachments", headers=viewer, files=[("files", ("notes.txt", data, "text/plain"))])
+    assert r.status_code == 201 and r.json()["accepted"], r.text
+
+
+def test_retired_groq_image_model_is_replaced(client, viewer, providers, monkeypatch):
+    monkeypatch.setitem(llm._groq_vision_override, "model", None)
+    old = get_settings().groq_vision_model
+
+    def post(url, headers=None, json=None, timeout=None, **kw):
+        if json["model"] == old:
+            return _Resp(404, {"error": {"code": "model_not_found"}})
+        return _Resp(200, {"choices": [{"message": {"content": "An upward trend."}}]})
+    monkeypatch.setattr(llm.httpx, "post", post)
+    monkeypatch.setattr(llm.httpx, "get", lambda *a, **k: _Resp(200, {"data": [{"id": "llama-guard-4"}, {"id": "acme/new-vision-model"}]}))
+    r = client.post("/api/chat/message", headers=viewer,
+                    json={"message": "Trend?", "mode": "fast", "attachment_ids": [_attach_png(client, viewer)]}).json()
+    assert r["message"]["content"] == "An upward trend." and r["message"]["mode"] == "groq:acme/new-vision-model"
+
+
+def test_existing_postgres_label_column_is_widened(client):
+    from sqlalchemy import inspect, text
+
+    from app.core.database import engine, init_db
+    if engine.dialect.name != "postgresql":
+        pytest.skip("PostgreSQL only")
+    with engine.begin() as c:
+        c.execute(text("DELETE FROM messages WHERE length(mode) > 40"))
+        c.execute(text("ALTER TABLE messages ALTER COLUMN mode TYPE VARCHAR(40)"))
+    init_db()
+    assert next(c for c in inspect(engine).get_columns("messages") if c["name"] == "mode")["type"].length == 200
