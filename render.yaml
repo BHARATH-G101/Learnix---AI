@@ -22,7 +22,7 @@ services:
       - key: LLM_ORDER
         value: groq,gemini,anthropic,ollama
       - key: GROQ_MODEL
-        value: llama-3.3-70b-versatile
+        value: openai/gpt-oss-120b
       - key: LLM_PROVIDER
         value: auto
       - key: GOOGLE_CLIENT_ID      # optional: leave empty to hide "Sign in with Google"

@@ -135,6 +135,11 @@ function SystemTab() {
                   {PROVIDER_NAMES[p] ?? p} key {r.key} is resting ({r.reason}); retried in about {r.seconds_left}s.
                 </p>
               )))}
+              {Object.entries(h.llm.last_errors ?? {}).map(([p, e]) => (
+                <p key={"err" + p} className="break-words rounded-lg bg-rose-500/10 p-2 text-xs text-rose-600 dark:text-rose-400">
+                  <b>{PROVIDER_NAMES[p] ?? p} last failed:</b> {e.reason}. <span className="opacity-80">{e.detail}</span>
+                </p>
+              ))}
               <Row k="Embedding model" v={`${h.embeddings.name} · ${h.embeddings.dimension} dims`} />
               <Row k="File storage" v={h.storage ? (h.storage.backend === "r2" ? h.storage.description : "local disk (set R2_* to use Cloudflare R2)") : "-"} />
               <Row k="Google sign-in" v={h.google_signin ? "on (GOOGLE_CLIENT_ID set)" : "off - set GOOGLE_CLIENT_ID to enable"} />

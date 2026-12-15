@@ -59,14 +59,14 @@ class Settings(BaseSettings):
     # Groq (fast hosted open models, OpenAI-compatible API): https://console.groq.com/keys
     groq_api_keys: str | None = None
     groq_api_key: str | None = None
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     # Used instead of GROQ_MODEL when the user attaches images (must accept image input).
-    groq_vision_model: str = "meta-llama/llama-4-scout-17b-16e-instruct"
+    groq_vision_model: str = "qwen/qwen3.8-27b"
     groq_base_url: str = "https://api.groq.com/openai/v1"
     # Google Gemini: https://aistudio.google.com/apikey
     gemini_api_keys: str | None = None
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.8-flash"
     gemini_image_model: str = "gemini-2.5-flash-image"  # for "create an image" requests
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     ollama_base_url: str = "http://localhost:11434"

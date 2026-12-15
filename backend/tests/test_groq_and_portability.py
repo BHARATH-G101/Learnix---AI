@@ -40,7 +40,7 @@ def test_groq_answers_with_citations(monkeypatch):
     monkeypatch.setattr(llm.httpx, "post", fake_post)
     assert llm.active_provider() == "groq"
     answer, mode = llm.generate("How long must passwords be?", [], SOURCES)
-    assert answer.endswith("[1].") and mode == "groq:llama-3.3-70b-versatile"
+    assert answer.endswith("[1].") and mode == "groq:openai/gpt-oss-120b"
     assert seen["url"].endswith("/chat/completions") and seen["auth"] == "Bearer gsk_test_key" and "Learnix" in seen["system"]
     st = llm.provider_status()
     assert st["active"] == "groq" and st["generative"] and st["groq_key_configured"]
@@ -52,7 +52,7 @@ def test_groq_retired_model_switches_automatically(monkeypatch):
 
     def fake_post(url, headers=None, json=None, timeout=None):
         calls.append(json["model"])
-        if json["model"] == "llama-3.3-70b-versatile":
+        if json["model"] == "openai/gpt-oss-120b":
             return _Resp(400, {"error": {"code": "model_decommissioned", "message": "The model has been decommissioned"}})
         return _Resp(200, {"choices": [{"message": {"content": "OK [1]"}}]})
 
@@ -62,7 +62,7 @@ def test_groq_retired_model_switches_automatically(monkeypatch):
     monkeypatch.setattr(llm.httpx, "post", fake_post)
     monkeypatch.setattr(llm.httpx, "get", fake_get)
     answer, mode = llm.generate("q?", [], SOURCES)
-    assert answer == "OK [1]" and calls == ["llama-3.3-70b-versatile", "llama-4-maverick-17b"] and mode == "groq:llama-4-maverick-17b"
+    assert answer == "OK [1]" and calls == ["openai/gpt-oss-120b", "llama-4-maverick-17b"] and mode == "groq:llama-4-maverick-17b"
 
 
 def test_groq_bad_key_falls_back_to_extractive(monkeypatch):

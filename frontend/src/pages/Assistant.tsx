@@ -70,7 +70,7 @@ const MODES: { id: ChatMode; label: string; hint: string; icon: typeof Zap }[] =
   { id: "auto", label: "Auto", hint: "Picks the best route for each message", icon: Wand2 },
   { id: "fast", label: "Fast", hint: "Quick answers - Groq first", icon: Zap },
   { id: "quality", label: "Best", hint: "Detailed, higher-quality answers - Gemini first", icon: Gem },
-  { id: "image", label: "Image", hint: "Create a picture from your description - Gemini", icon: ImagePlus },
+  { id: "image", label: "Image", hint: "Create a picture from your description - needs a paid Gemini key", icon: ImagePlus },
 ];
 
 /** An attached or generated picture, fetched with the user's sign-in (img tags can't send it themselves). */

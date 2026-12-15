@@ -75,7 +75,7 @@ def test_keys_are_used_in_turn(keys):
     calls, _ = keys
     for _ in range(4):
         answer, mode = llm.generate("q?", [], SOURCES)
-        assert mode == "groq:llama-3.3-70b-versatile"
+        assert mode == "groq:openai/gpt-oss-120b"
     assert [c["key"] for c in calls] == GROQ + GROQ[:1]  # round-robin across friends' keys
 
 
@@ -102,9 +102,9 @@ def test_all_groq_keys_fail_then_gemini_answers(keys):
     for k in GROQ:
         beh[k] = _Resp(401, {"error": {"message": "Invalid API Key", "code": "invalid_api_key"}})
     answer, mode = llm.generate("How long must passwords be?", [("user", "hi"), ("assistant", "hello")], SOURCES)
-    assert answer == "Gemini answer [1]" and mode == "gemini:gemini-2.5-flash"
+    assert answer == "Gemini answer [1]" and mode == "gemini:gemini-3.8-flash"
     g = [c for c in calls if c["provider"] == "gemini"][0]
-    assert g["url"].endswith("/models/gemini-2.5-flash:generateContent") and "key=" not in g["url"]
+    assert g["url"].endswith("/models/gemini-3.8-flash:generateContent") and "key=" not in g["url"]
     body = g["json"]
     assert "Learnix" in body["systemInstruction"]["parts"][0]["text"]
     assert [c["role"] for c in body["contents"]] == ["user", "model", "user"] and "<context>" in body["contents"][-1]["parts"][0]["text"]
@@ -150,7 +150,7 @@ def test_network_error_tries_next_key(keys):
 def test_retired_gemini_model_is_replaced(keys, monkeypatch):
     calls, beh = keys
     monkeypatch.setattr(get_settings(), "llm_provider", "gemini")
-    beh[GEMINI[0]] = lambda url: _Resp(404, {"error": {"status": "NOT_FOUND"}}) if "gemini-2.5-flash:" in url else _ok_gemini("new model")
+    beh[GEMINI[0]] = lambda url: _Resp(404, {"error": {"status": "NOT_FOUND"}}) if "gemini-3.8-flash:" in url else _ok_gemini("new model")
 
     def fake_get(url, headers=None, timeout=None, params=None):
         assert headers["x-goog-api-key"] == GEMINI[0]

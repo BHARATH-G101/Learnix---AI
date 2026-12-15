@@ -60,7 +60,7 @@ def test_fast_uses_groq_and_best_uses_gemini_in_one_chat(client, viewer, provide
                      headers=viewer).json()
     assert r2["message"]["content"] == "Detailed answer from Gemini." and r2["message"]["mode"].startswith("gemini:")
     gem = [c for c in providers if "generativelanguage" in c["url"]][-1]
-    assert gem["json"]["generationConfig"]["maxOutputTokens"] == 3000  # Best mode allows longer answers
+    assert gem["json"]["generationConfig"]["maxOutputTokens"] == 9000  # Best mode allows longer answers
     r3 = client.post("/api/chat/message", json={"message": "Summarise", "mode": "auto", "conversation_id": conv}, headers=viewer).json()
     assert r3["message"]["mode"].startswith("groq:")  # auto follows LLM_ORDER
 
@@ -93,7 +93,7 @@ def test_image_without_gemini_key_explains(client, viewer, monkeypatch):
 def test_image_quota_refusal_is_friendly(client, viewer, providers, monkeypatch):
     monkeypatch.setattr(imagegen.httpx, "post", lambda *a, **k: _Resp(429, {"error": {"status": "RESOURCE_EXHAUSTED"}}))
     r = client.post("/api/chat/message", json={"message": "a cat", "mode": "image"}, headers=viewer).json()
-    assert "not allowed" in r["message"]["content"] or "busy" in r["message"]["content"]
+    assert "no free tier" in r["message"]["content"]
 
 
 def test_answer_downloads_as_pdf(client, viewer, analyst, providers, monkeypatch):
@@ -166,3 +166,22 @@ def test_existing_postgres_label_column_is_widened(client):
         c.execute(text("ALTER TABLE messages ALTER COLUMN mode TYPE VARCHAR(40)"))
     init_db()
     assert next(c for c in inspect(engine).get_columns("messages") if c["name"] == "mode")["type"].length == 200
+
+
+def test_failure_reasons_are_shown_without_keys(client, viewer, providers, monkeypatch):
+    def post(url, headers=None, json=None, timeout=None, **kw):
+        if "groq.com" in url:
+            return _Resp(400, {"error": {"message": "bad image"}})
+        return _Resp(403, {"error": {"message": "API not enabled for AIzaGood2222"}})
+    monkeypatch.setattr(llm.httpx, "post", post)
+    r = client.post("/api/chat/message", headers=viewer,
+                    json={"message": "Trend?", "mode": "quality", "attachment_ids": [_attach_png(client, viewer)]}).json()
+    text = r["message"]["content"]
+    assert "**Gemini:** the API key was refused" in text and "**Groq:** the AI model isn't available" in text
+    errs = client.get("/api/system/status", headers=viewer).json()["llm"]["last_errors"]
+    assert "API not enabled" in errs["gemini"]["detail"] and "AIzaGood2222" not in str(errs)
+
+
+def test_thinking_text_is_removed():
+    assert llm._without_thinking("<think>hmm, candles</think>\n\nUptrend.") == "Uptrend."
+    assert llm._without_thinking("<think>cut off") == ""

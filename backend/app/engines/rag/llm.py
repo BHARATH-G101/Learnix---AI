@@ -167,6 +167,7 @@ def provider_status() -> dict:
         "groq_key_configured": bool(provider_keys("groq")),
         "gemini_key_configured": bool(provider_keys("gemini")),
         "generative": p != "extractive",
+        "last_errors": dict(_last_errors),
     }
 
 
@@ -213,11 +214,43 @@ def _messages(question: str, history: list[tuple[str, str]], sources: list[dict]
     imgs = _images.get()
     if imgs:
         content = [{"type": "text", "text": prompt}] + [
-            {"type": "image_url", "image_url": {"url": f"data:{i['mime']};base64,{i['b64']}"}} for i in imgs]
+            {"type": "image_url", "image_url": {"url": f"data:{i['mime']};base64,{i['b64']}"}} for i in imgs[:3]]  # Groq accepts 3 images per request
         msgs.append({"role": "user", "content": content})
     else:
         msgs.append({"role": "user", "content": prompt})
     return msgs
+
+
+def _error_text(body) -> str:
+    """The provider's own explanation, without anything that looks like an API key."""
+    err = body.get("error") if isinstance(body, dict) else None
+    msg = err.get("message", "") if isinstance(err, dict) else ""
+    return re.sub(r"(gsk_|AIza|AQ\.|sk-)[\w\-.]+", "[key]", str(msg))[:140]
+
+
+def _without_thinking(text: str) -> str:
+    """Some open models write their reasoning inside <think> tags before the answer."""
+    return re.sub(r"<think>.*?(</think>|$)", "", text, flags=re.S).strip()
+
+
+_last_errors: dict[str, dict] = {}  # provider -> {"reason", "detail", "at"}, shown in Settings > System
+
+
+def _note_failure(provider: str, exc: Exception) -> None:
+    t = str(exc)
+    low = t.lower()
+    if "rate limit" in low:
+        reason = "free limit reached for now"
+    elif "rejected:" in low:
+        reason = "the API key was refused"
+    elif "temporary error" in low:
+        reason = "the service had a temporary problem"
+    elif "http 404" in low or "http 400" in low:
+        reason = "the AI model isn't available or refused the request"
+    else:
+        reason = "no usable answer came back"
+    detail = re.sub(r"(gsk_|AIza|AQ\.|sk-)[\w\-.]+", "[key]", t)[:300]
+    _last_errors[provider] = {"reason": reason, "detail": detail, "at": int(time.time())}
 
 
 def _raise_for(r: httpx.Response, provider: str, auth_words: tuple[str, ...] = ()) -> None:
@@ -230,11 +263,11 @@ def _raise_for(r: httpx.Response, provider: str, auth_words: tuple[str, ...] = (
         body = {}
     text = r.text[:300]
     if r.status_code in (401, 403) or any(w in text for w in auth_words):
-        raise KeyAuthError(f"{provider} rejected the key (HTTP {r.status_code})")
+        raise KeyAuthError(f"HTTP {r.status_code} {_error_text(body)}".strip())
     if r.status_code == 429:
         raise KeyRateLimited(f"{provider} rate limit", retry_after_seconds(r.headers, body))
     if r.status_code >= 500 or r.status_code == 408:
-        raise KeyTransient(f"{provider} HTTP {r.status_code}")
+        raise KeyTransient(f"HTTP {r.status_code} {_error_text(body)}".strip())
     raise RequestRejected(f"{provider} returned HTTP {r.status_code}: {text[:200]}")
 
 
@@ -248,7 +281,7 @@ def _call_transient(fn):
 
 # ---------------------------------------------------------------- Groq
 _groq_model_override: dict = {"model": None}
-_GROQ_PREFERRED = ("llama-3.3-70b", "llama-4", "gpt-oss-120b", "llama", "qwen", "gpt-oss", "kimi", "deepseek", "mixtral", "gemma")
+_GROQ_PREFERRED = ("gpt-oss-120b", "qwen3", "gpt-oss", "llama", "qwen", "gpt-oss", "kimi", "deepseek", "mixtral", "gemma")
 _GROQ_NOT_CHAT = ("whisper", "tts", "guard", "playai", "distil", "embed", "vision-preview", "compound")
 _GROQ_RETIRED = ("model_not_found", "decommissioned", "does not exist", "model_decommissioned")
 
@@ -264,7 +297,7 @@ def _groq_pick_model(headers: dict) -> str | None:
     if r.status_code != 200:
         return None
     ids = [m.get("id", "") for m in r.json().get("data", []) if m.get("active", True)]
-    chat = [i for i in ids if i and not any(x in i.lower() for x in _GROQ_NOT_CHAT)]
+    chat = [i for i in ids if i and i != _groq_model_in_use() and not any(x in i.lower() for x in _GROQ_NOT_CHAT)]
     for pref in _GROQ_PREFERRED:
         for i in chat:
             if pref in i.lower():
@@ -285,8 +318,8 @@ def _groq_pick_vision(headers: dict) -> str | None:
     if r.status_code != 200:
         return None
     ids = [m.get("id", "") for m in r.json().get("data", []) if m.get("active", True)]
-    ids = [i for i in ids if "guard" not in i.lower()]
-    return next((i for hint in ("llama-4", "vision", "-vl") for i in ids if hint in i.lower()), None)
+    ids = [i for i in ids if "guard" not in i.lower() and i != _groq_vision_in_use()]
+    return next((i for hint in ("qwen3.8", "muse-spark", "vision", "-vl", "llama-4") for i in ids if hint in i.lower()), None)
 
 
 def _groq_with_key(key: str, messages: list[dict]) -> str:
@@ -296,7 +329,7 @@ def _groq_with_key(key: str, messages: list[dict]) -> str:
     def call(model: str) -> httpx.Response:
         return _call_transient(lambda: httpx.post(
             f"{s.groq_base_url}/chat/completions", headers=headers, timeout=120,
-            json={"model": model, "messages": messages, "temperature": 0.2, "max_tokens": _max_tokens()}))
+            json={"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 3000 if _images.get() else _max_tokens()}))
 
     if _images.get():  # images need Groq's vision model; if it is unavailable, the next provider is tried
         r = call(_groq_vision_in_use())
@@ -307,7 +340,7 @@ def _groq_with_key(key: str, messages: list[dict]) -> str:
                 _groq_vision_override["model"] = replacement
                 r = call(replacement)
         _raise_for(r, "Groq", ("invalid_api_key", "Invalid API Key"))
-        text = (((r.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        text = _without_thinking((((r.json().get("choices") or [{}])[0].get("message") or {}).get("content") or ""))
         if not text:
             raise KeyTransient("empty response from Groq")
         return text
@@ -320,7 +353,7 @@ def _groq_with_key(key: str, messages: list[dict]) -> str:
             r = call(replacement)
     _raise_for(r, "Groq", ("invalid_api_key", "Invalid API Key"))
     choices = r.json().get("choices") or [{}]
-    text = ((choices[0].get("message") or {}).get("content") or "").strip()
+    text = _without_thinking(((choices[0].get("message") or {}).get("content") or ""))
     if not text:
         raise KeyTransient("empty response from Groq")
     return text
@@ -337,7 +370,7 @@ def generate_groq(question: str, history: list[tuple[str, str]], sources: list[d
 
 # ---------------------------------------------------------------- Google Gemini
 _gemini_model_override: dict = {"model": None}
-_GEMINI_PREFERRED = ("2.5-flash", "flash", "pro")
+_GEMINI_PREFERRED = ("3.8-flash", "3.6-flash", "flash", "pro")
 
 
 def _gemini_model_in_use() -> str:
@@ -352,7 +385,7 @@ def _gemini_pick_model(key: str) -> str | None:
         return None
     names = [m.get("name", "").removeprefix("models/") for m in r.json().get("models", [])
              if "generateContent" in (m.get("supportedGenerationMethods") or [])]
-    names = [n for n in names if n.startswith("gemini") and not any(x in n for x in ("embedding", "image", "tts", "audio", "live"))]
+    names = [n for n in names if n.startswith("gemini") and n != _gemini_model_in_use() and not any(x in n for x in ("embedding", "image", "tts", "audio", "live"))]
     for pref in _GEMINI_PREFERRED:
         for n in names:
             if pref in n and "lite" not in n:
@@ -367,7 +400,7 @@ def _gemini_with_key(key: str, question: str, history: list[tuple[str, str]], so
     parts.append({"text": f"<context>\n{format_context(sources)}\n</context>\n\nQuestion: {question}{_image_note()}"})
     contents.append({"role": "user", "parts": parts})
     body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": contents,
-            "generationConfig": {"temperature": 0.2, "maxOutputTokens": _max_tokens()}}
+            "generationConfig": {"maxOutputTokens": _max_tokens() + 6000}}  # thinking models spend part of this before answering
     headers = {"x-goog-api-key": key, "Content-Type": "application/json"}  # header, so the key never appears in URLs
 
     def call(model: str) -> httpx.Response:
@@ -511,14 +544,20 @@ def _generate(question: str, history: list[tuple[str, str]], sources: list[dict]
     for provider in chain:
         try:
             answer = runners[provider](question, history, sources)
+            _last_errors.pop(provider, None)
             return answer, f"{provider}:{_model_for(provider)}"
         except Exception as exc:  # every key exhausted, network down, refusal...
             log.warning("LLM provider %s failed: %s", provider, exc)
             failed.append(provider)
+            _note_failure(provider, exc)
     answer = generate_extractive(question, history, sources)
     if _images.get():
-        answer = ("I can't view images right now - looking at pictures needs a Gemini or Groq key that is working. "
-                  "Here is what I can tell you from the text I have:\n\n" + answer)
+        names = {"groq": "Groq", "gemini": "Gemini", "anthropic": "Claude"}
+        if failed:
+            why = "\n".join(f"- **{names.get(p, p)}:** {_last_errors[p]['reason']}" for p in failed)
+            answer = f"I can't view images right now. I tried:\n\n{why}\n\nAn administrator can see the details in **Settings > System**."
+        else:
+            answer = "I can't view images yet: that needs a Gemini or Groq key on the server."
     if failed:
         return answer, f"extractive (fallback: {', '.join(failed)} unavailable)"
     return answer, "extractive"

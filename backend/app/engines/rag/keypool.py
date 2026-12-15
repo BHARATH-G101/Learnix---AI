@@ -106,17 +106,18 @@ class KeyPool:
                 errors.append(f"key {self.label(i)} rate limited")
             except KeyAuthError as exc:
                 self.rest(i, 3600.0, f"rejected: {exc}"[:120])
-                errors.append(f"key {self.label(i)} rejected")
+                errors.append(f"key {self.label(i)} rejected: {exc}")
             except KeyTransient as exc:
                 self.rest(i, 20.0, f"temporary error: {exc}"[:120])
-                errors.append(f"key {self.label(i)} temporary error")
+                errors.append(f"key {self.label(i)} temporary error: {exc}")
             except RequestRejected:
                 raise
             else:
                 self.ok(i)
                 return result, i
         if not errors:
-            raise AllKeysFailed(f"all {self.provider} keys are resting after recent errors")
+            why = "; ".join(sorted({r for r in self._reason if r})) or "recent errors"
+            raise AllKeysFailed(f"all {self.provider} keys are resting ({why})")
         raise AllKeysFailed("; ".join(errors))
 
 

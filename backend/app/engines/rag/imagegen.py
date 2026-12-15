@@ -91,6 +91,6 @@ def generate_image(prompt: str) -> tuple[bytes, str, str, str]:
         raise ImageGenError("Google rejected this image request. The Gemini keys may not include image generation - "
                             "check in Google AI Studio that an image model is available for them.") from exc
     except AllKeysFailed as exc:
-        raise ImageGenError("Image generation is busy or not allowed on the current Gemini keys (free tiers can have "
-                            "little or no image quota). Please try again later.") from exc
+        raise ImageGenError("Google didn't create the image. Its image models have no free tier, so the Gemini key needs "
+                            "billing turned on in Google AI Studio. If it already has billing, please try again later.") from exc
     return img, mime, caption, _model_override["model"] or get_settings().gemini_image_model
